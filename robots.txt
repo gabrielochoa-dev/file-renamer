@@ -1,3 +1,0 @@
-User-agent: *
-Allow: /
-Sitemap: https://ochoacodes.com/sitemap.xml
