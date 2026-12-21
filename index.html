@@ -1,596 +1,7 @@
-<!DOCTYPE html>
-<html lang="es" dir="ltr">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Renombra archivos y carpetas en lote directamente en tu navegador, conservando subcarpetas y descargando un ZIP sin subir nada a servidores." />
-  <title>Renombrador de Archivos</title>
-
-  <!-- Google AdSense: pega aquí tu script de verificación cuando solicites la cuenta (gabrielochoa.admin@gmail.com) -->
-  <!-- <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXX" crossorigin="anonymous"></script> -->
-
-  <style>
-    :root {
-      --bg: #090f1d;
-      --card: #101a2e;
-      --surface: #172540;
-      --surface-2: #0c1426;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-2: #818cf8;
-      --accent-ink: #05111f;
-      --ok: #34d399;
-      --border: rgba(148, 163, 184, 0.16);
-      --border-strong: rgba(148, 163, 184, 0.28);
-      --radius: 16px;
-      --radius-sm: 10px;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background:
-        radial-gradient(820px 380px at 18% -80px, rgba(56, 189, 248, 0.18), transparent 65%),
-        radial-gradient(760px 360px at 85% -60px, rgba(129, 140, 248, 0.14), transparent 65%),
-        var(--bg);
-      color: var(--text);
-      padding: 2rem 1rem 3rem;
-      line-height: 1.55;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .app {
-      max-width: 920px;
-      margin: 0 auto;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: 0 26px 68px rgba(0, 0, 0, 0.5);
-      overflow: hidden;
-    }
-
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 1rem;
-      flex-wrap: wrap;
-      padding: 1.35rem 1.5rem;
-      border-bottom: 1px solid var(--border);
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent);
-    }
-
-    .title-row {
-      display: flex;
-      align-items: center;
-      gap: 0.6rem;
-      flex-wrap: wrap;
-    }
-
-    h1 {
-      margin: 0;
-      font-size: 1.42rem;
-      font-weight: 700;
-      letter-spacing: -0.015em;
-    }
-
-    .badge-local {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-      padding: 0.2rem 0.55rem;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      font-weight: 600;
-      color: var(--ok);
-      background: rgba(52, 211, 153, 0.12);
-      border: 1px solid rgba(52, 211, 153, 0.28);
-    }
-
-    .badge-local::before {
-      content: "";
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--ok);
-    }
-
-    p.sub {
-      margin: 0.25rem 0 0;
-      color: var(--muted);
-      font-size: 0.88rem;
-    }
-
-    .lang-box {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      color: var(--muted);
-      font-size: 0.86rem;
-    }
-
-    select, input, button {
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-strong);
-      padding: 0.65rem 0.85rem;
-      font-size: 0.9rem;
-      font-family: inherit;
-    }
-
-    select, input {
-      background: var(--surface-2);
-      color: var(--text);
-    }
-
-    :focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
-    }
-
-    button {
-      cursor: pointer;
-      font-weight: 600;
-      background: linear-gradient(135deg, var(--accent), #7dd3fc);
-      color: var(--accent-ink);
-      border: 1px solid transparent;
-      transition: transform 0.08s ease, filter 0.15s ease, background 0.15s ease;
-    }
-
-    button:hover:not(:disabled) { filter: brightness(1.06); }
-    button:active:not(:disabled) { transform: translateY(1px); }
-
-    button.secondary {
-      background: var(--surface-2);
-      color: var(--text);
-      border-color: var(--border-strong);
-    }
-
-    button.secondary:hover:not(:disabled) {
-      background: var(--surface);
-      border-color: rgba(56, 189, 248, 0.4);
-    }
-
-    button:disabled { opacity: 0.42; cursor: not-allowed; }
-
-    .tabs {
-      display: flex;
-      gap: 0.25rem;
-      padding: 0.55rem 1.5rem 0;
-      border-bottom: 1px solid var(--border);
-      background: var(--surface-2);
-      overflow-x: auto;
-    }
-
-    .tab-btn {
-      background: transparent;
-      color: var(--muted);
-      border: 1px solid transparent;
-      border-bottom: 2px solid transparent;
-      border-radius: 9px 9px 0 0;
-      padding: 0.65rem 0.95rem;
-      font-size: 0.88rem;
-      font-weight: 600;
-      white-space: nowrap;
-    }
-
-    .tab-btn:hover { color: var(--text); background: rgba(255, 255, 255, 0.03); }
-
-    .tab-btn[aria-selected="true"] {
-      color: var(--accent);
-      background: var(--card);
-      border-color: var(--border);
-      border-bottom-color: var(--card);
-      margin-bottom: -1px;
-    }
-
-    .panel { padding: 1.5rem; }
-    .panel[hidden] { display: none; }
-
-    .picker-box {
-      background: var(--surface-2);
-      border: 1px dashed var(--border-strong);
-      border-radius: var(--radius-sm);
-      padding: 0.85rem;
-      margin-bottom: 0.9rem;
-    }
-
-    .actions {
-      display: flex;
-      gap: 0.6rem;
-      flex-wrap: wrap;
-    }
-
-    .controls {
-      display: grid;
-      grid-template-columns: 1fr 135px;
-      gap: 0.65rem;
-      margin-bottom: 0.9rem;
-    }
-
-    .meta {
-      display: flex;
-      justify-content: space-between;
-      gap: 0.75rem;
-      flex-wrap: wrap;
-      color: var(--muted);
-      font-size: 0.85rem;
-      margin-bottom: 0.75rem;
-    }
-
-    .folder-bar {
-      display: flex;
-      align-items: center;
-      gap: 0.4rem;
-      flex-wrap: wrap;
-      padding: 0.55rem 0.8rem;
-      border-radius: var(--radius-sm);
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      font-size: 0.84rem;
-      margin-bottom: 0.85rem;
-    }
-
-    .folder-bar[hidden] { display: none; }
-    .folder-bar strong { color: var(--text); font-weight: 600; }
-
-    .first-card {
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.08), rgba(129, 140, 248, 0.06));
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      border-radius: var(--radius-sm);
-      padding: 0.85rem 1rem;
-      margin-bottom: 0.9rem;
-    }
-
-    .first-card[hidden] { display: none; }
-
-    .first-title {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-bottom: 0.35rem;
-    }
-
-    .first-row {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      gap: 0.6rem;
-      align-items: center;
-      font-size: 0.92rem;
-    }
-
-    .arrow { color: var(--muted); }
-    .orig-name { color: var(--muted); word-break: break-all; }
-    .new-name { color: var(--accent); font-weight: 600; word-break: break-all; }
-
-    .table-scroll {
-      max-height: 340px;
-      overflow: auto;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      background: var(--surface-2);
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.88rem;
-    }
-
-    thead th {
-      position: sticky;
-      top: 0;
-      z-index: 1;
-      background: var(--surface);
-      color: var(--muted);
-      font-weight: 600;
-      font-size: 0.8rem;
-      border-bottom: 1px solid var(--border-strong);
-    }
-
-    th, td {
-      text-align: left;
-      padding: 0.6rem 0.75rem;
-      border-bottom: 1px solid var(--border);
-      vertical-align: top;
-    }
-
-    [dir="rtl"] th, [dir="rtl"] td { text-align: right; }
-
-    tbody tr:hover td { background: rgba(255, 255, 255, 0.02); }
-    tbody tr:last-child td { border-bottom: none; }
-    .subpath { display: block; font-size: 0.76rem; color: var(--muted); margin-top: 0.15rem; }
-    .empty { color: var(--muted); text-align: center; padding: 2rem 1rem; }
-
-    .more-wrap {
-      display: flex;
-      gap: 0.6rem;
-      justify-content: center;
-      margin-top: 0.9rem;
-      flex-wrap: wrap;
-    }
-
-    .error-banner {
-      margin-top: 0.85rem;
-      padding: 0.7rem 0.9rem;
-      border-radius: var(--radius-sm);
-      background: rgba(239, 68, 68, 0.15);
-      border: 1px solid rgba(239, 68, 68, 0.35);
-      color: #fecaca;
-      font-size: 0.86rem;
-    }
-
-    .error-banner[hidden] { display: none; }
-
-    .doc-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 0.85rem;
-    }
-
-    .step-card {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 1.05rem;
-    }
-
-    .step-num {
-      display: inline-grid;
-      place-items: center;
-      width: 28px;
-      height: 28px;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.16);
-      color: var(--accent);
-      font-weight: 700;
-      font-size: 0.85rem;
-      margin-bottom: 0.6rem;
-    }
-
-    .step-card h2 {
-      margin: 0 0 0.35rem;
-      font-size: 0.98rem;
-    }
-
-    .step-card p {
-      margin: 0;
-      color: var(--muted);
-      font-size: 0.86rem;
-    }
-
-    details {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 0.75rem 1rem;
-      margin-bottom: 0.65rem;
-    }
-
-    summary {
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 0.92rem;
-    }
-
-    details p {
-      margin: 0.55rem 0 0;
-      color: var(--muted);
-      font-size: 0.88rem;
-    }
-
-    .privacy-card {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 1.15rem 1.25rem;
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-
-    .privacy-card h2 {
-      margin: 0 0 0.65rem;
-      font-size: 1.05rem;
-      color: var(--text);
-    }
-
-    .privacy-card p { margin: 0 0 0.65rem; }
-    .privacy-card p:last-child { margin-bottom: 0; }
-    .privacy-card strong { color: var(--text); }
-    .privacy-card a { color: var(--accent); text-decoration: none; }
-    .privacy-card a:hover { text-decoration: underline; }
-
-    .footer-note {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.75rem;
-      flex-wrap: wrap;
-      padding: 0.9rem 1.5rem;
-      border-top: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--muted);
-      font-size: 0.82rem;
-    }
-
-    .footer-links {
-      display: flex;
-      gap: 1rem;
-      flex-wrap: wrap;
-    }
-
-    .footer-links button {
-      background: none;
-      border: none;
-      padding: 0;
-      color: var(--muted);
-      font-size: 0.82rem;
-      font-weight: 500;
-    }
-
-    .footer-links button:hover { color: var(--accent); }
-
-    .hidden-input { display: none; }
-
-    @media (max-width: 760px) {
-      .doc-grid { grid-template-columns: 1fr; }
-    }
-
-    @media (max-width: 680px) {
-      .first-row { grid-template-columns: 1fr; }
-      .arrow { display: none; }
-      .controls { grid-template-columns: 1fr; }
-      .topbar, .panel, .footer-note { padding-left: 1.1rem; padding-right: 1.1rem; }
-      .tabs { padding-left: 1.1rem; padding-right: 1.1rem; }
-    }
-  </style>
-</head>
-<body>
-  <main class="app">
-    <header class="topbar">
-      <div>
-        <div class="title-row">
-          <h1 id="titleText">Renombrador de Archivos</h1>
-          <span class="badge-local" id="badgeLocal">100% local</span>
-        </div>
-        <p class="sub" id="subtitleText">100% local · Sin subir archivos</p>
-      </div>
-      <div class="lang-box">
-        <label for="langSelect" id="langLabel">Idioma</label>
-        <select id="langSelect" aria-label="Language">
-          <option value="es">Español</option>
-          <option value="en">English</option>
-          <option value="zh">中文</option>
-          <option value="hi">हिन्दी</option>
-          <option value="ar">العربية</option>
-          <option value="pt">Português</option>
-          <option value="fr">Français</option>
-          <option value="de">Deutsch</option>
-          <option value="ja">日本語</option>
-          <option value="ko">한국어</option>
-        </select>
-      </div>
-    </header>
-
-    <nav class="tabs" role="tablist" aria-label="Sections">
-      <button type="button" class="tab-btn" role="tab" id="tabTool" aria-selected="true" data-panel="panelTool">Herramienta</button>
-      <button type="button" class="tab-btn" role="tab" id="tabHow" aria-selected="false" data-panel="panelHow">Cómo funciona</button>
-      <button type="button" class="tab-btn" role="tab" id="tabFaq" aria-selected="false" data-panel="panelFaq">FAQ</button>
-      <button type="button" class="tab-btn" role="tab" id="tabPrivacy" aria-selected="false" data-panel="panelPrivacy">Privacidad</button>
-    </nav>
-
-    <section class="panel" id="panelTool" role="tabpanel" aria-labelledby="tabTool">
-      <div class="picker-box">
-        <div class="actions">
-          <input id="fileInput" class="hidden-input" type="file" multiple />
-          <input id="folderInput" class="hidden-input" type="file" webkitdirectory directory multiple />
-
-          <button type="button" class="secondary" id="pickFilesBtn">Seleccionar archivos</button>
-          <button type="button" class="secondary" id="pickFolderBtn">Seleccionar carpeta</button>
-          <button type="button" id="downloadBtn" disabled>Generar y descargar ZIP (sin subir)</button>
-          <button type="button" class="secondary" id="clearBtn" disabled>Limpiar</button>
-        </div>
-      </div>
-
-      <div class="controls">
-        <input id="baseNameInput" type="text" placeholder="Nombre base (ej. foto_vacaciones)" />
-        <input id="startNumInput" type="number" value="1" min="0" title="Número inicial" />
-      </div>
-
-      <div class="meta">
-        <span id="countText">0 archivos</span>
-        <span id="folderHintText">Estructura de carpetas intacta en el ZIP</span>
-      </div>
-
-      <div class="folder-bar" id="folderBar" hidden></div>
-
-      <section class="first-card" id="firstCard" hidden>
-        <div class="first-title" id="firstTitle">Primer archivo</div>
-        <div class="first-row">
-          <span class="orig-name" id="firstOriginal"></span>
-          <span class="arrow" aria-hidden="true">→</span>
-          <span class="new-name" id="firstNew"></span>
-        </div>
-      </section>
-
-      <div class="table-scroll">
-        <table>
-          <thead>
-            <tr>
-              <th id="thOriginal">Original</th>
-              <th id="thNew">Nuevo nombre</th>
-            </tr>
-          </thead>
-          <tbody id="previewBody">
-            <tr><td colspan="2" class="empty">Selecciona archivos o una carpeta.</td></tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div class="more-wrap" id="moreWrap"></div>
-      <div class="error-banner" id="errorBanner" hidden></div>
-    </section>
-
-    <section class="panel" id="panelHow" role="tabpanel" aria-labelledby="tabHow" hidden>
-      <div class="doc-grid">
-        <article class="step-card">
-          <div class="step-num">1</div>
-          <h2 id="step1Title">Elige archivos o carpeta</h2>
-          <p id="step1Desc">Selecciona archivos sueltos o una carpeta completa conservando la jerarquía de subcarpetas.</p>
-        </article>
-        <article class="step-card">
-          <div class="step-num">2</div>
-          <h2 id="step2Title">Define patrón y número</h2>
-          <p id="step2Desc">Escribe un nombre base (ej. foto_vacaciones) y el número inicial; revisa la vista previa al instante.</p>
-        </article>
-        <article class="step-card">
-          <div class="step-num">3</div>
-          <h2 id="step3Title">Descarga tu ZIP</h2>
-          <p id="step3Desc">El navegador arma el archivo .zip en memoria local sin subir tus archivos a ningún servidor.</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="panel" id="panelFaq" role="tabpanel" aria-labelledby="tabFaq" hidden>
-      <details open>
-        <summary id="faq1Q">¿Mis archivos se suben a algún servidor?</summary>
-        <p id="faq1A">No. Todo el renombrado y la generación del ZIP se ejecutan en tu navegador mediante JavaScript y JSZip.</p>
-      </details>
-      <details>
-        <summary id="faq2Q">¿Se conservan las subcarpetas dentro del ZIP?</summary>
-        <p id="faq2A">Sí. Cuando eliges una carpeta con subcarpetas, se respeta su ruta interna dentro del ZIP descargado.</p>
-      </details>
-      <details>
-        <summary id="faq3Q">¿Existen límites de memoria (en especial en móvil)?</summary>
-        <p id="faq3A">Sí. Como el ZIP se construye en memoria RAM, lotes muy grandes o videos pesados pueden fallar o frenar el dispositivo—sobre todo en celulares. Divide lotes grandes en carpetas más pequeñas.</p>
-      </details>
-    </section>
-
-    <section class="panel" id="panelPrivacy" role="tabpanel" aria-labelledby="tabPrivacy" hidden>
-      <div class="privacy-card">
-        <h2 id="privTitle">Política de privacidad</h2>
-        <p><strong id="privLocalLabel">Archivos locales:</strong> <span id="privLocalText">No almacenamos, leemos ni transmitimos los archivos que seleccionas en la herramienta.</span></p>
-        <p><strong id="privAdsLabel">Publicidad y cookies (Google AdSense):</strong> <span id="privAdsText">Este sitio puede utilizar servicios de anuncios de terceros (como Google AdSense), los cuales pueden emplear cookies o identificadores para medición o personalización según tus preferencias.</span> <a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer" id="privAdsLink">Configuración de anuncios de Google</a>.</p>
-        <p><strong id="privContactLabel">Contacto:</strong> <a href="mailto:gabrielochoa.admin@gmail.com">gabrielochoa.admin@gmail.com</a>.</p>
-      </div>
-    </section>
-
-    <footer class="footer-note">
-      <span id="footerNote">Procesamiento local · Sin subida de archivos</span>
-      <div class="footer-links">
-        <button type="button" data-jump="panelHow" id="footerHow">Cómo funciona</button>
-        <button type="button" data-jump="panelFaq" id="footerFaq">FAQ</button>
-        <button type="button" data-jump="panelPrivacy" id="footerPrivacy">Privacidad</button>
-      </div>
-    </footer>
-  </main>
-
-  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
-  <script>
+<script>
     const errorBanner = document.getElementById('errorBanner');
     function showError(msg) {
+      if (!errorBanner) return;
       errorBanner.hidden = false;
       errorBanner.textContent = msg;
     }
@@ -611,355 +22,105 @@
     document.querySelectorAll('[data-jump]').forEach((btn) => {
       btn.addEventListener('click', () => {
         activateTab(btn.dataset.jump);
-        document.querySelector('.tabs').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        document.querySelector('.tabs')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       });
     });
 
-    const I18N = {
-      es: {
-        title: 'Renombrador de Archivos', badgeLocal: '100% local', subtitle: '100% local · Sin subir archivos', lang: 'Idioma',
-        tabTool: 'Herramienta', tabHow: 'Cómo funciona', tabFaq: 'FAQ', tabPrivacy: 'Privacidad',
-        pickFiles: 'Seleccionar archivos', pickFolder: 'Seleccionar carpeta', downloadZip: 'Generar y descargar ZIP (sin subir)',
-        generatingZip: 'Generando ZIP...', clear: 'Limpiar', basePlaceholder: 'Nombre base (ej. foto_vacaciones)',
-        startTitle: 'Número inicial', original: 'Original', newName: 'Nuevo nombre', empty: 'Selecciona archivos o una carpeta.',
-        count: (shown, total) => total === 0 ? '0 archivos' : `${shown} de ${total} archivos`,
-        showMore: (n) => `Ver ${n} más`, showAll: (total) => `Todos (${total})`,
-        keepFolders: 'Estructura de carpetas intacta en el ZIP', folderPrefix: 'Carpeta base:', firstTitle: 'Primer archivo',
-        defaultBase: 'archivo', zipSuffix: 'renombrados', jszipMissing: 'No se pudo cargar JSZip. Recarga la página.',
-        step1Title: 'Elige archivos o carpeta', step1Desc: 'Selecciona archivos sueltos o una carpeta completa conservando subcarpetas.',
-        step2Title: 'Define patrón y número', step2Desc: 'Escribe un nombre base (ej. foto_vacaciones) y número inicial; revisa la vista previa.',
-        step3Title: 'Descarga tu ZIP', step3Desc: 'El navegador arma el .zip en memoria local sin subir nada a servidores.',
-        faq1Q: '¿Mis archivos se suben a algún servidor?', faq1A: 'No. Todo el renombrado y el ZIP ocurren en tu navegador con JSZip.',
-        faq2Q: '¿Se conservan las subcarpetas dentro del ZIP?', faq2A: 'Sí. Se mantiene la jerarquía interna de subcarpetas.',
-        faq3Q: '¿Hay límites de memoria (en especial en móvil)?', faq3A: 'Sí. Lotes muy grandes o videos pesados pueden frenar el celular; divídelos.',
-        privTitle: 'Política de privacidad', privLocalLabel: 'Archivos locales:',
-        privLocalText: 'No almacenamos, leemos ni transmitimos los archivos seleccionados.',
-        privAdsLabel: 'Publicidad y cookies (Google AdSense):',
-        privAdsText: 'Este sitio puede mostrar anuncios de terceros (como Google AdSense) con cookies según tus preferencias.',
-        privAdsLink: 'Configuración de anuncios de Google', privContactLabel: 'Contacto:',
-        footerNote: 'Procesamiento local · Sin subida de archivos'
-      },
-      en: {
-        title: 'File Renamer', badgeLocal: '100% local', subtitle: '100% local · No upload', lang: 'Language',
-        tabTool: 'Tool', tabHow: 'How it works', tabFaq: 'FAQ', tabPrivacy: 'Privacy',
-        pickFiles: 'Select files', pickFolder: 'Select folder', downloadZip: 'Generate & download ZIP (no upload)',
-        generatingZip: 'Generating ZIP...', clear: 'Clear', basePlaceholder: 'Base name (e.g. vacation_photo)',
-        startTitle: 'Start number', original: 'Original', newName: 'New name', empty: 'Select files or a folder.',
-        count: (shown, total) => total === 0 ? '0 files' : `${shown} of ${total} files`,
-        showMore: (n) => `Show ${n} more`, showAll: (total) => `All (${total})`,
-        keepFolders: 'Folder structure kept in ZIP', folderPrefix: 'Base folder:', firstTitle: 'First file',
-        defaultBase: 'file', zipSuffix: 'renamed', jszipMissing: 'JSZip failed to load. Refresh the page.',
-        step1Title: 'Pick files or folder', step1Desc: 'Select files or an entire folder while keeping subfolders.',
-        step2Title: 'Set pattern & start', step2Desc: 'Enter a base name (e.g. vacation_photo) and start number; inspect preview.',
-        step3Title: 'Download your ZIP', step3Desc: 'Your browser builds the .zip in local memory with zero uploads.',
-        faq1Q: 'Are my files uploaded to a server?', faq1A: 'No. Renaming and ZIP creation run locally in your browser via JSZip.',
-        faq2Q: 'Are subfolders preserved in the ZIP?', faq2A: 'Yes. Internal subfolder paths are kept intact.',
-        faq3Q: 'Are there memory limits (especially on mobile)?', faq3A: 'Yes. Huge batches or heavy videos can slow phones; split them.',
-        privTitle: 'Privacy Policy', privLocalLabel: 'Local files:',
-        privLocalText: 'We do not store, read, or transmit the files you select.',
-        privAdsLabel: 'Ads & cookies (Google AdSense):',
-        privAdsText: 'This site may display third-party ads (such as Google AdSense) using cookies per your settings.',
-        privAdsLink: 'Google Ad Settings', privContactLabel: 'Contact:',
-        footerNote: 'Local processing · Zero uploads'
-      },
-      zh: {
-        title: '批量重命名', badgeLocal: '100% 本地', subtitle: '100% 本地 · 不上传', lang: '语言',
-        tabTool: '工具', tabHow: '使用说明', tabFaq: '常见问题', tabPrivacy: '隐私政策',
-        pickFiles: '选择文件', pickFolder: '选择文件夹', downloadZip: '本地生成并下载 ZIP',
-        generatingZip: '正在生成...', clear: '清空', basePlaceholder: '基础名称',
-        startTitle: '起始编号', original: '原文件名', newName: '新文件名', empty: '请选择文件或文件夹。',
-        count: (shown, total) => total === 0 ? '0 个文件' : `显示 ${shown} / ${total}`,
-        showMore: (n) => `再看 ${n} 个`, showAll: (total) => `全部 (${total})`,
-        keepFolders: 'ZIP 保留目录结构', folderPrefix: '根文件夹：', firstTitle: '首个文件',
-        defaultBase: 'file', zipSuffix: 'renamed', jszipMissing: 'JSZip 加载失败，请刷新页面。',
-        step1Title: '选择文件或文件夹', step1Desc: '可选择多个文件或整文件夹，保留子目录结构。',
-        step2Title: '设置名称与编号', step2Desc: '输入基础名称和起始编号，实时查看预览。',
-        step3Title: '下载 ZIP', step3Desc: '在浏览器本地内存中打包下载，不上传服务器。',
-        faq1Q: '文件会上传到服务器吗？', faq1A: '不会，重命名和打包均在本地通过 JSZip 完成。',
-        faq2Q: 'ZIP 会保留子文件夹吗？', faq2A: '会，内部目录层级保持不变。',
-        faq3Q: '有内存限制吗（尤其是手机）？', faq3A: '有，超大批次或大视频可能卡顿，建议分批处理。',
-        privTitle: '隐私政策', privLocalLabel: '本地文件：',
-        privLocalText: '不会存储、读取或传输您选择的文件。',
-        privAdsLabel: '广告与 Cookie（Google AdSense）：',
-        privAdsText: '本站可能使用第三方广告服务（如 Google AdSense）及 Cookie。',
-        privAdsLink: 'Google 广告设置', privContactLabel: '联系：',
-        footerNote: '本地处理 · 不上传文件'
-      },
-      hi: {
-        title: 'फ़ाइल रीनेमर', badgeLocal: '100% स्थानीय', subtitle: '100% स्थानीय · बिना अपलोड', lang: 'भाषा',
-        tabTool: 'टूल', tabHow: 'कैसे काम करता है', tabFaq: 'FAQ', tabPrivacy: 'गोपनीयता',
-        pickFiles: 'फ़ाइलें चुनें', pickFolder: 'फ़ोल्डर चुनें', downloadZip: 'ZIP बनाएं और डाउनलोड करें',
-        generatingZip: 'ZIP बन रही है...', clear: 'साफ़ करें', basePlaceholder: 'आधार नाम',
-        startTitle: 'शुरुआती संख्या', original: 'मूल', newName: 'नया नाम', empty: 'फ़ाइलें या फ़ोल्डर चुनें।',
-        count: (shown, total) => total === 0 ? '0 फ़ाइलें' : `${total} में से ${shown}`,
-        showMore: (n) => `${n} और`, showAll: (total) => `सभी (${total})`,
-        keepFolders: 'ZIP में फ़ोल्डर सुरक्षित', folderPrefix: 'फ़ोल्डर:', firstTitle: 'पहली फ़ाइल',
-        defaultBase: 'file', zipSuffix: 'renamed', jszipMissing: 'JSZip लोड नहीं हो सका।',
-        step1Title: 'फ़ाइल या फ़ोल्डर चुनें', step1Desc: 'सबफ़ोल्डर के साथ फ़ाइलें या पूरा फ़ोल्डर चुनें।',
-        step2Title: 'पैटर्न और संख्या सेट करें', step2Desc: 'आधार नाम व शुरुआती संख्या दें और प्रीव्यू देखें।',
-        step3Title: 'ZIP डाउनलोड करें', step3Desc: 'ब्राउज़र में बिना अपलोड किए .zip बनता है।',
-        faq1Q: 'क्या फ़ाइलें सर्वर पर अपलोड होती हैं?', faq1A: 'नहीं, सब कुछ आपके ब्राउज़र में स्थानीय रूप से होता है।',
-        faq2Q: 'क्या ZIP में सबफ़ोल्डर रहते हैं?', faq2A: 'हाँ, फ़ोल्डर संरचना सुरक्षित रहती है।',
-        faq3Q: 'क्या मेमोरी सीमा है (खासकर फ़ोन पर)?', faq3A: 'हाँ, बड़े बैच को छोटे हिस्सों में बाँटें।',
-        privTitle: 'गोपनीयता नीति', privLocalLabel: 'स्थानीय फ़ाइलें:',
-        privLocalText: 'हम आपकी फ़ाइलें संग्रहीत या अपलोड नहीं करते।',
-        privAdsLabel: 'विज्ञापन और कुकीज़ (Google AdSense):',
-        privAdsText: 'यह साइट Google AdSense जैसे तृतीय-पक्ष विज्ञापन और कुकीज़ का उपयोग कर सकती है।',
-        privAdsLink: 'Google विज्ञापन सेटिंग्स', privContactLabel: 'संपर्क:',
-        footerNote: 'स्थानीय प्रोसेसिंग · कोई अपलोड नहीं'
-      },
-      ar: {
-        title: 'إعادة تسمية الملفات', badgeLocal: 'محلي 100%', subtitle: 'محلي 100% · بدون رفع', lang: 'اللغة',
-        tabTool: 'الأداة', tabHow: 'كيف تعمل', tabFaq: 'الأسئلة', tabPrivacy: 'الخصوصية',
-        pickFiles: 'اختيار ملفات', pickFolder: 'اختيار مجلد', downloadZip: 'إنشاء وتنزيل ZIP',
-        generatingZip: 'جارٍ الإنشاء...', clear: 'مسح', basePlaceholder: 'الاسم الأساسي',
-        startTitle: 'رقم البداية', original: 'الأصلي', newName: 'الجديد', empty: 'اختر ملفات أو مجلدًا.',
-        count: (shown, total) => total === 0 ? '0 ملفات' : `${shown} من ${total}`,
-        showMore: (n) => `+${n}`, showAll: (total) => `الكل (${total})`,
-        keepFolders: 'حفظ المجلدات داخل ZIP', folderPrefix: 'المجلد:', firstTitle: 'الملف الأول',
-        defaultBase: 'file', zipSuffix: 'renamed', jszipMissing: 'تعذر تحميل JSZip.',
-        step1Title: 'اختر ملفات أو مجلدًا', step1Desc: 'حدد الملفات أو مجلدًا كاملًا مع الحفاظ على المجلدات الفرعية.',
-        step2Title: 'حدد النمط والرقم', step2Desc: 'أدخل اسمًا أساسيًا ورقم بداية وعاين النتيجة.',
-        step3Title: 'نزّل ملف ZIP', step3Desc: 'يتم إنشاء ZIP محليًا دون رفع أي ملفات.',
-        faq1Q: 'هل يتم رفع ملفاتي إلى خادم؟', faq1A: 'لا، كل شيء يتم محليًا داخل المتصفح عبر JSZip.',
-        faq2Q: 'هل تبقى المجلدات الفرعية محفوظة؟', faq2A: 'نعم، يتم الحفاظ على البنية الداخلية.',
-        faq3Q: 'هل هناك حدود للذاكرة (خاصة في الجوال)؟', faq3A: 'نعم، قسّم الدفعات الكبيرة إلى مجلدات أصغر.',
-        privTitle: 'سياسة الخصوصية', privLocalLabel: 'الملفات المحلية:',
-        privLocalText: 'لا نخزن أو نقرأ أو نرسل الملفات التي تختارها.',
-        privAdsLabel: 'الإعلانات وملفات تعريف الارتباط (Google AdSense):',
-        privAdsText: 'قد يعرض الموقع إعلانات طرف ثالث مثل Google AdSense وفق تفضيلاتك.',
-        privAdsLink: 'إعدادات إعلانات Google', privContactLabel: 'تواصل:',
-        footerNote: 'معالجة محلية · بدون رفع'
-      },
-      pt: {
-        title: 'Renomeador de Arquivos', badgeLocal: '100% local', subtitle: '100% local · Sem upload', lang: 'Idioma',
-        tabTool: 'Ferramenta', tabHow: 'Como funciona', tabFaq: 'FAQ', tabPrivacy: 'Privacidade',
-        pickFiles: 'Selecionar arquivos', pickFolder: 'Selecionar pasta', downloadZip: 'Gerar e baixar ZIP (sem enviar)',
-        generatingZip: 'Gerando ZIP...', clear: 'Limpar', basePlaceholder: 'Nome base',
-        startTitle: 'Número inicial', original: 'Original', newName: 'Novo nome', empty: 'Selecione arquivos ou uma pasta.',
-        count: (shown, total) => total === 0 ? '0 arquivos' : `${shown} de ${total}`,
-        showMore: (n) => `Ver ${n} mais`, showAll: (total) => `Todos (${total})`,
-        keepFolders: 'Pastas mantidas no ZIP', folderPrefix: 'Pasta base:', firstTitle: 'Primeiro arquivo',
-        defaultBase: 'arquivo', zipSuffix: 'renomeados', jszipMissing: 'Falha ao carregar JSZip.',
-        step1Title: 'Escolha arquivos ou pasta', step1Desc: 'Selecione arquivos ou uma pasta mantendo subpastas.',
-        step2Title: 'Defina padrão e início', step2Desc: 'Informe nome base e número inicial; veja a prévia.',
-        step3Title: 'Baixe seu ZIP', step3Desc: 'O navegador gera o .zip localmente sem enviar nada.',
-        faq1Q: 'Meus arquivos vão para algum servidor?', faq1A: 'Não. Tudo roda localmente no navegador com JSZip.',
-        faq2Q: 'Subpastas são mantidas no ZIP?', faq2A: 'Sim, a estrutura interna é preservada.',
-        faq3Q: 'Há limites de memória (no celular)?', faq3A: 'Sim. Lotes muito grandes podem travar; divida-os.',
-        privTitle: 'Política de privacidade', privLocalLabel: 'Arquivos locais:',
-        privLocalText: 'Não armazenamos, lemos ou enviamos seus arquivos.',
-        privAdsLabel: 'Anúncios e cookies (Google AdSense):',
-        privAdsText: 'Este site pode exibir anúncios de terceiros (como Google AdSense) com cookies.',
-        privAdsLink: 'Configurações de anúncios do Google', privContactLabel: 'Contato:',
-        footerNote: 'Processamento local · Sem envio'
-      },
-      fr: {
-        title: 'Renommeur de Fichiers', badgeLocal: '100 % local', subtitle: '100 % local · Sans envoi', lang: 'Langue',
-        tabTool: 'Outil', tabHow: 'Fonctionnement', tabFaq: 'FAQ', tabPrivacy: 'Confidentialité',
-        pickFiles: 'Choisir fichiers', pickFolder: 'Choisir dossier', downloadZip: 'Générer et télécharger ZIP',
-        generatingZip: 'Génération...', clear: 'Effacer', basePlaceholder: 'Nom de base',
-        startTitle: 'Début', original: 'Original', newName: 'Nouveau nom', empty: 'Choisissez des fichiers ou un dossier.',
-        count: (shown, total) => total === 0 ? '0 fichiers' : `${shown} sur ${total}`,
-        showMore: (n) => `+${n}`, showAll: (total) => `Tout (${total})`,
-        keepFolders: 'Dossiers conservés dans le ZIP', folderPrefix: 'Dossier :', firstTitle: 'Premier fichier',
-        defaultBase: 'fichier', zipSuffix: 'renommes', jszipMissing: 'Échec du chargement de JSZip.',
-        step1Title: 'Choisissez fichiers ou dossier', step1Desc: 'Sélectionnez des fichiers ou un dossier avec sous-dossiers.',
-        step2Title: 'Définissez modèle et début', step2Desc: 'Saisissez un nom de base et un numéro de départ.',
-        step3Title: 'Téléchargez le ZIP', step3Desc: 'Création locale en mémoire sans aucun envoi.',
-        faq1Q: 'Mes fichiers sont-ils envoyés ?', faq1A: 'Non, tout se fait en local avec JSZip.',
-        faq2Q: 'Les sous-dossiers sont-ils gardés ?', faq2A: 'Oui, la hiérarchie est conservée.',
-        faq3Q: 'Y a-t-il des limites mémoire (mobile) ?', faq3A: 'Oui, fractionnez les gros lots.',
-        privTitle: 'Confidentialité', privLocalLabel: 'Fichiers locaux :',
-        privLocalText: 'Aucun stockage, lecture ou envoi de vos fichiers.',
-        privAdsLabel: 'Publicités et cookies (Google AdSense) :',
-        privAdsText: 'Ce site peut afficher des annonces tierces (Google AdSense) avec cookies.',
-        privAdsLink: 'Paramètres des annonces Google', privContactLabel: 'Contact :',
-        footerNote: 'Traitement local · Aucun envoi'
-      },
-      de: {
-        title: 'Datei-Umbenenner', badgeLocal: '100 % lokal', subtitle: '100 % lokal · Kein Upload', lang: 'Sprache',
-        tabTool: 'Tool', tabHow: 'Anleitung', tabFaq: 'FAQ', tabPrivacy: 'Datenschutz',
-        pickFiles: 'Dateien wählen', pickFolder: 'Ordner wählen', downloadZip: 'ZIP erstellen & laden',
-        generatingZip: 'Erstelle ZIP...', clear: 'Leeren', basePlaceholder: 'Basisname',
-        startTitle: 'Startnummer', original: 'Original', newName: 'Neuer Name', empty: 'Dateien oder Ordner wählen.',
-        count: (shown, total) => total === 0 ? '0 Dateien' : `${shown} von ${total}`,
-        showMore: (n) => `+${n}`, showAll: (total) => `Alle (${total})`,
-        keepFolders: 'Ordner bleiben im ZIP', folderPrefix: 'Ordner:', firstTitle: 'Erste Datei',
-        defaultBase: 'datei', zipSuffix: 'umbenannt', jszipMissing: 'JSZip konnte nicht geladen werden.',
-        step1Title: 'Dateien oder Ordner wählen', step1Desc: 'Einzelne Dateien oder Ordner mit Unterordnern wählen.',
-        step2Title: 'Muster & Start festlegen', step2Desc: 'Basisname und Startnummer eingeben, Vorschau prüfen.',
-        step3Title: 'ZIP herunterladen', step3Desc: 'Lokal im Browser erstellt, kein Upload.',
-        faq1Q: 'Werden Dateien hochgeladen?', faq1A: 'Nein, alles läuft lokal über JSZip.',
-        faq2Q: 'Bleiben Unterordner erhalten?', faq2A: 'Ja, die Struktur bleibt erhalten.',
-        faq3Q: 'Gibt es Speicherlimits (Mobil)?', faq3A: 'Ja, große Mengen besser aufteilen.',
-        privTitle: 'Datenschutz', privLocalLabel: 'Lokale Dateien:',
-        privLocalText: 'Ausgewählte Dateien werden nicht gespeichert oder übertragen.',
-        privAdsLabel: 'Werbung & Cookies (Google AdSense):',
-        privAdsText: 'Diese Seite kann Drittanbieter-Anzeigen (Google AdSense) mit Cookies nutzen.',
-        privAdsLink: 'Google-Anzeigeneinstellungen', privContactLabel: 'Kontakt:',
-        footerNote: 'Lokale Verarbeitung · Kein Upload'
-      },
-      ja: {
-        title: 'ファイルリネーム', badgeLocal: '100%ローカル', subtitle: '100%ローカル · 送信なし', lang: '言語',
-        tabTool: 'ツール', tabHow: '使い方', tabFaq: 'FAQ', tabPrivacy: 'プライバシー',
-        pickFiles: 'ファイル選択', pickFolder: 'フォルダ選択', downloadZip: 'ZIPを作成して保存',
-        generatingZip: '作成中...', clear: 'クリア', basePlaceholder: 'ベース名',
-        startTitle: '開始番号', original: '元', newName: '新しい名前', empty: 'ファイルまたはフォルダを選択。',
-        count: (shown, total) => total === 0 ? '0件' : `${shown} / ${total}件`,
-        showMore: (n) => `+${n}件`, showAll: (total) => `すべて (${total})`,
-        keepFolders: 'ZIPにフォルダ保持', folderPrefix: 'フォルダ:', firstTitle: '最初のファイル',
-        defaultBase: 'file', zipSuffix: 'renamed', jszipMissing: 'JSZipの読み込みに失敗しました。',
-        step1Title: 'ファイル・フォルダ選択', step1Desc: 'サブフォルダ構造を保ったまま選択できます。',
-        step2Title: 'ベース名と開始番号', step2Desc: '名前と開始番号を入力してプレビューを確認。',
-        step3Title: 'ZIPをダウンロード', step3Desc: '送信なしでブラウザ内にZIPを作成します。',
-        faq1Q: 'ファイルはサーバーに送信されますか？', faq1A: 'いいえ、JSZipでローカル処理されます。',
-        faq2Q: 'サブフォルダは維持されますか？', faq2A: 'はい、階層構造は保持されます。',
-        faq3Q: 'メモリ制限はありますか（スマホ）？', faq3A: 'あります。大量時は分割してください。',
-        privTitle: 'プライバシーポリシー', privLocalLabel: 'ローカルファイル:',
-        privLocalText: '選択されたファイルの保存や送信は行いません。',
-        privAdsLabel: '広告とCookie（Google AdSense）:',
-        privAdsText: 'Google AdSenseなどの第三者広告とCookieを使用する場合があります。',
-        privAdsLink: 'Google広告設定', privContactLabel: '連絡先:',
-        footerNote: 'ローカル処理 · 送信なし'
-      },
-      ko: {
-        title: '파일 이름 변경기', badgeLocal: '100% 로컬', subtitle: '100% 로컬 · 업로드 없음', lang: '언어',
-        tabTool: '도구', tabHow: '사용법', tabFaq: 'FAQ', tabPrivacy: '개인정보',
-        pickFiles: '파일 선택', pickFolder: '폴더 선택', downloadZip: 'ZIP 생성 및 다운로드',
-        generatingZip: '생성 중...', clear: '지우기', basePlaceholder: '기본 이름',
-        startTitle: '시작 번호', original: '원본', newName: '새 이름', empty: '파일이나 폴더를 선택하세요.',
-        count: (shown, total) => total === 0 ? '0개' : `${shown} / ${total}개`,
-        showMore: (n) => `+${n}개`, showAll: (total) => `모두 (${total})`,
-        keepFolders: 'ZIP에 폴더 유지', folderPrefix: '폴더:', firstTitle: '첫 번째 파일',
-        defaultBase: 'file', zipSuffix: 'renamed', jszipMissing: 'JSZip을 불러오지 못했습니다.',
-        step1Title: '파일 또는 폴더 선택', step1Desc: '하위 폴더 구조를 유지하며 선택하세요.',
-        step2Title: '패턴 및 시작 번호', step2Desc: '기본 이름과 시작 번호를 입력하고 미리 보세요.',
-        step3Title: 'ZIP 다운로드', step3Desc: '업로드 없이 브라우저 메모리에서 생성합니다.',
-        faq1Q: '파일이 서버로 업로드되나요?', faq1A: '아니요, JSZip으로 로컬에서만 처리됩니다.',
-        faq2Q: '하위 폴더가 유지되나요?', faq2A: '네, 내부 경로가 유지됩니다.',
-        faq3Q: '메모리 제한이 있나요 (모바일)?', faq3A: '네, 큰 묶음은 나누어 처리하세요.',
-        privTitle: '개인정보처리방침', privLocalLabel: '로컬 파일:',
-        privLocalText: '선택한 파일을 저장하거나 전송하지 않습니다.',
-        privAdsLabel: '광고 및 쿠키 (Google AdSense):',
-        privAdsText: 'Google AdSense 등 타사 광고와 쿠키가 사용될 수 있습니다.',
-        privAdsLink: 'Google 광고 설정', privContactLabel: '문의:',
-        footerNote: '로컬 처리 · 업로드 없음'
-      }
-    };
-
+    // Reutiliza tu objeto I18N de 10 idiomas aquí
     const PREVIEW_STEP = 20;
     let currentLang = 'es';
     let previewLimit = PREVIEW_STEP;
     let files = [];
     let isGenerating = false;
 
+    const getEl = (id) => document.getElementById(id);
     const el = {
-      langSelect: document.getElementById('langSelect'), langLabel: document.getElementById('langLabel'),
-      titleText: document.getElementById('titleText'), badgeLocal: document.getElementById('badgeLocal'),
-      subtitleText: document.getElementById('subtitleText'),
-      tabTool: document.getElementById('tabTool'), tabHow: document.getElementById('tabHow'),
-      tabFaq: document.getElementById('tabFaq'), tabPrivacy: document.getElementById('tabPrivacy'),
-      fileInput: document.getElementById('fileInput'), folderInput: document.getElementById('folderInput'),
-      pickFilesBtn: document.getElementById('pickFilesBtn'), pickFolderBtn: document.getElementById('pickFolderBtn'),
-      downloadBtn: document.getElementById('downloadBtn'), clearBtn: document.getElementById('clearBtn'),
-      baseNameInput: document.getElementById('baseNameInput'), startNumInput: document.getElementById('startNumInput'),
-      countText: document.getElementById('countText'), folderHintText: document.getElementById('folderHintText'),
-      folderBar: document.getElementById('folderBar'), firstCard: document.getElementById('firstCard'),
-      firstTitle: document.getElementById('firstTitle'), firstOriginal: document.getElementById('firstOriginal'),
-      firstNew: document.getElementById('firstNew'), thOriginal: document.getElementById('thOriginal'),
-      thNew: document.getElementById('thNew'), previewBody: document.getElementById('previewBody'),
-      moreWrap: document.getElementById('moreWrap'),
-      step1Title: document.getElementById('step1Title'), step1Desc: document.getElementById('step1Desc'),
-      step2Title: document.getElementById('step2Title'), step2Desc: document.getElementById('step2Desc'),
-      step3Title: document.getElementById('step3Title'), step3Desc: document.getElementById('step3Desc'),
-      faq1Q: document.getElementById('faq1Q'), faq1A: document.getElementById('faq1A'),
-      faq2Q: document.getElementById('faq2Q'), faq2A: document.getElementById('faq2A'),
-      faq3Q: document.getElementById('faq3Q'), faq3A: document.getElementById('faq3A'),
-      privTitle: document.getElementById('privTitle'), privLocalLabel: document.getElementById('privLocalLabel'),
-      privLocalText: document.getElementById('privLocalText'), privAdsLabel: document.getElementById('privAdsLabel'),
-      privAdsText: document.getElementById('privAdsText'), privAdsLink: document.getElementById('privAdsLink'),
-      privContactLabel: document.getElementById('privContactLabel'),
-      footerNote: document.getElementById('footerNote'), footerHow: document.getElementById('footerHow'),
-      footerFaq: document.getElementById('footerFaq'), footerPrivacy: document.getElementById('footerPrivacy')
+      langSelect: getEl('langSelect'), langLabel: getEl('langLabel'),
+      titleText: getEl('titleText'), badgeLocal: getEl('badgeLocal'),
+      subtitleText: getEl('subtitleText'),
+      tabTool: getEl('tabTool'), tabHow: getEl('tabHow'),
+      tabFaq: getEl('tabFaq'), tabPrivacy: getEl('tabPrivacy'),
+      fileInput: getEl('fileInput'), folderInput: getEl('folderInput'),
+      pickFilesBtn: getEl('pickFilesBtn'), pickFolderBtn: getEl('pickFolderBtn'),
+      downloadBtn: getEl('downloadBtn'), clearBtn: getEl('clearBtn'),
+      baseNameInput: getEl('baseNameInput'), startNumInput: getEl('startNumInput'),
+      countText: getEl('countText'), folderHintText: getEl('folderHintText'),
+      folderBar: getEl('folderBar'), firstCard: getEl('firstCard'),
+      firstTitle: getEl('firstTitle'), firstOriginal: getEl('firstOriginal'),
+      firstNew: getEl('firstNew'), thOriginal: getEl('thOriginal'),
+      thNew: getEl('thNew'), previewBody: getEl('previewBody'),
+      moreWrap: getEl('moreWrap'),
+      step1Title: getEl('step1Title'), step1Desc: getEl('step1Desc'),
+      step2Title: getEl('step2Title'), step2Desc: getEl('step2Desc'),
+      step3Title: getEl('step3Title'), step3Desc: getEl('step3Desc'),
+      faq1Q: getEl('faq1Q'), faq1A: getEl('faq1A'),
+      faq2Q: getEl('faq2Q'), faq2A: getEl('faq2A'),
+      faq3Q: getEl('faq3Q'), faq3A: getEl('faq3A'),
+      privTitle: getEl('privTitle'), privLocalLabel: getEl('privLocalLabel'),
+      privLocalText: getEl('privLocalText'), privAdsLabel: getEl('privAdsLabel'),
+      privAdsText: getEl('privAdsText'), privAdsLink: getEl('privAdsLink'),
+      privContactLabel: getEl('privContactLabel'),
+      footerNote: getEl('footerNote'), footerHow: getEl('footerHow'),
+      footerFaq: getEl('footerFaq'), footerPrivacy: getEl('footerPrivacy')
     };
 
-    function t() { return I18N[currentLang] || I18N.es; }
-
-    function getExtension(filename) {
-      const lastDot = filename.lastIndexOf('.');
-      return lastDot > 0 ? filename.slice(lastDot) : '';
+    function setText(node, value) {
+      if (node && value !== undefined) node.textContent = value;
     }
 
-    function buildNewName(file, index) {
-      const dict = t();
-      const base = el.baseNameInput.value.trim() || dict.defaultBase;
-      const start = Number.isFinite(Number(el.startNumInput.value)) ? parseInt(el.startNumInput.value, 10) : 1;
-      const padWidth = Math.max(2, String(start + files.length).length);
-      const num = String(start + index).padStart(padWidth, '0');
-      return `${base}_${num}${getExtension(file.name)}`;
-    }
-
-    function splitPath(file) {
-      const rel = file.webkitRelativePath || '';
-      if (!rel.includes('/')) return { folder: '', name: file.name };
-      const parts = rel.split('/');
-      const name = parts.pop();
-      return { folder: parts.join('/'), name };
-    }
-
-    function buildZipEntryPath(file, index) {
-      const { folder } = splitPath(file);
-      const newName = buildNewName(file, index);
-      return folder ? `${folder}/${newName}` : newName;
-    }
-
-    function getCommonRootFolder() {
-      const folders = files.map((f) => splitPath(f).folder).filter(Boolean);
-      if (folders.length === 0) return '';
-      const roots = new Set(folders.map((f) => f.split('/')[0]));
-      return roots.size === 1 ? [...roots][0] : '';
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replaceAll('&', '&amp;')
-        .replaceAll('<', '&lt;')
-        .replaceAll('>', '&gt;')
-        .replaceAll('"', '&quot;');
-    }
+    function t() { return (typeof I18N !== 'undefined' && I18N[currentLang]) || I18N.es; }
 
     function applyLanguage() {
-      const dict = t();
-      document.documentElement.lang = currentLang;
-      document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+      try {
+        const dict = t();
+        document.documentElement.lang = currentLang;
+        document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
 
-      el.titleText.textContent = dict.title;
-      el.badgeLocal.textContent = dict.badgeLocal;
-      el.subtitleText.textContent = dict.subtitle;
-      el.langLabel.textContent = dict.lang;
-      el.tabTool.textContent = dict.tabTool;
-      el.tabHow.textContent = dict.tabHow;
-      el.tabFaq.textContent = dict.tabFaq;
-      el.tabPrivacy.textContent = dict.tabPrivacy;
-      el.pickFilesBtn.textContent = dict.pickFiles;
-      el.pickFolderBtn.textContent = dict.pickFolder;
-      el.downloadBtn.textContent = isGenerating ? dict.generatingZip : dict.downloadZip;
-      el.clearBtn.textContent = dict.clear;
-      el.baseNameInput.placeholder = dict.basePlaceholder;
-      el.startNumInput.title = dict.startTitle;
-      el.firstTitle.textContent = dict.firstTitle;
-      el.thOriginal.textContent = dict.original;
-      el.thNew.textContent = dict.newName;
-      el.folderHintText.textContent = dict.keepFolders;
+        setText(el.titleText, dict.title);
+        setText(el.badgeLocal, dict.badgeLocal);
+        setText(el.subtitleText, dict.subtitle);
+        setText(el.langLabel, dict.lang);
+        setText(el.tabTool, dict.tabTool);
+        setText(el.tabHow, dict.tabHow);
+        setText(el.tabFaq, dict.tabFaq);
+        setText(el.tabPrivacy, dict.tabPrivacy);
+        setText(el.pickFilesBtn, dict.pickFiles);
+        setText(el.pickFolderBtn, dict.pickFolder);
+        setText(el.downloadBtn, isGenerating ? dict.generatingZip : dict.downloadZip);
+        setText(el.clearBtn, dict.clear);
+        if (el.baseNameInput) el.baseNameInput.placeholder = dict.basePlaceholder;
+        if (el.startNumInput) el.startNumInput.title = dict.startTitle;
+        setText(el.firstTitle, dict.firstTitle);
+        setText(el.thOriginal, dict.original);
+        setText(el.thNew, dict.newName);
+        setText(el.folderHintText, dict.keepFolders);
 
-      el.step1Title.textContent = dict.step1Title;
-      el.step1Desc.textContent = dict.step1Desc;
-      el.step2Title.textContent = dict.step2Title;
-      el.step2Desc.textContent = dict.step2Desc;
-      el.step3Title.textContent = dict.step3Title;
-      el.step3Desc.textContent = dict.step3Desc;
+        setText(el.step1Title, dict.step1Title); setText(el.step1Desc, dict.step1Desc);
+        setText(el.step2Title, dict.step2Title); setText(el.step2Desc, dict.step2Desc);
+        setText(el.step3Title, dict.step3Title); setText(el.step3Desc, dict.step3Desc);
 
-      el.faq1Q.textContent = dict.faq1Q; el.faq1A.textContent = dict.faq1A;
-      el.faq2Q.textContent = dict.faq2Q; el.faq2A.textContent = dict.faq2A;
-      el.faq3Q.textContent
+        setText(el.faq1Q, dict.faq1Q); setText(el.faq1A, dict.faq1A);
+        setText(el.faq2Q, dict.faq2Q); setText(el.faq2A, dict.faq2A);
+        setText(el.faq3Q, dict.faq3Q); setText(el.faq3A, dict.faq3A);
+
+        setText(el.privTitle, dict.privTitle);
+        setText(el.privLocalLabel, dict.privLocalLabel); setText(el.privLocalText, dict.privLocalText);
+        setText(el.privAdsLabel, dict.privAdsLabel); setText(el.privAdsText, dict.privAdsText);
+        setText(el.privAdsLink, dict.privAdsLink); setText(el.privContactLabel, dict.privContactLabel);
+
+        setText(el.footerNote, dict.footerNote);
+        setText(el.footerHow, dict.tabHow);
+        setText(el.footerFaq, dict.tabFaq);
+        setText(el.footerPrivacy, dict.tabPrivacy);
+
+        renderPreview();
+      } catch (err) {
+        showError('Error de idioma: ' + (err && err.message ? err.message : err));
+      }
+    }
+
+    el.langSelect?.addEventListener('change', (e) => {
+      currentLang = e.target.value;
+      applyLanguage();
+    });
+  </script>
