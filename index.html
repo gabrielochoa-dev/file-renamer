@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="es" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Renombrador de Archivos</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #162033;
+      --surface: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --border: #293548;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 2rem 1rem;
+    }
+
+    .app {
+      max-width: 840px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.25rem;
+    }
+
+    h1 { margin: 0; font-size: 1.45rem; font-weight: 650; }
+    p.sub { margin: 0.2rem 0 0; color: var(--muted); font-size: 0.9rem; }
+
+    .lang-box {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    select, input, button {
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      padding: 0.65rem 0.85rem;
+      font-size: 0.92rem;
+    }
+
+    select, input {
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+    }
+
+    button.secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .actions {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.9rem;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 130px;
+      gap: 0.65rem;
+      margin-bottom: 1rem;
+    }
+
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: 0.86rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .folder-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      padding: 0.55rem 0.75rem;
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 0.84rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .folder-bar strong { color: var(--text); font-weight: 500; }
+
+    .first-card {
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .first-title {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 0.45rem;
+    }
+
+    .first-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 0.6rem;
+      align-items: center;
+      font-size: 0.92rem;
+    }
+
+    .arrow { color: var(--muted); }
+    .orig-name { color: var(--muted); word-break: break-all; }
+    .new-name { color: var(--accent); font-weight: 600; word-break: break-all; }
+
+    @media (max-width: 680px) {
+      .first-row { grid-template-columns: 1fr; }
+      .arrow { display: none; }
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 0.55rem 0.4rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    [dir="rtl"] th, [dir="rtl"] td { text-align: right; }
+
+    th { color: var(--muted); font-weight: 500; font-size: 0.82rem; }
+    .subpath { display: block; font-size: 0.76rem; color: var(--muted); margin-top: 0.15rem; }
+    .empty { color: var(--muted); text-align: center; padding: 1.5rem; }
+
+    .more-wrap {
+      display: flex;
+      gap: 0.6rem;
+      justify-content: center;
+      margin-top: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .error-banner {
+      margin-top: 0.75rem;
+      padding: 0.7rem 0.9rem;
+      border-radius: 8px;
+      background: rgba(239, 68, 68, 0.15);
+      color: #fecaca;
+      font-size: 0.86rem;
+    }
+
+    .hidden-input { display: none; }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="topbar">
+      <div>
+        <h1 id="titleText">Renombrador de Archivos</h1>
+        <p class="sub" id="subtitleText">100% local · Sin subir archivos</p>
+      </div>
+      <div class="lang-box">
+        <label for="langSelect" id="langLabel">Idioma</label>
+        <select id="langSelect" aria-label="Language">
+          <option value="es">Español</option>
+          <option value="en">English</option>
+          <option value="zh">中文</option>
+          <option value="hi">हिन्दी</option>
+          <option value="ar">العربية</option>
+          <option value="pt">Português</option>
+          <option value="fr">Français</option>
+          <option value="de">Deutsch</option>
+          <option value="ja">日本語</option>
+          <option value="ko">한국어</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="actions">
+      <input id="fileInput" class="hidden-input" type="file" multiple />
+      <input id="folderInput" class="hidden-input" type="file" webkitdirectory directory multiple />
+
+      <button type="button" class="secondary" id="pickFilesBtn">Seleccionar archivos</button>
+      <button type="button" class="secondary" id="pickFolderBtn">Seleccionar carpeta</button>
+      <button type="button" id="downloadBtn" disabled>Generar y descargar ZIP (sin subir)</button>
+      <button type="button" class="secondary" id="clearBtn" disabled>Limpiar</button>
+    </div>
+
+    <div class="controls">
+      <input id="baseNameInput" type="text" placeholder="Nombre base (ej. foto_vacaciones)" />
+      <input id="startNumInput" type="number" value="1" min="0" title="Número inicial" />
+    </div>
+
+    <div class="meta">
+      <span id="countText">0 archivos</span>
+      <span id="folderHintText">Estructura de carpetas intacta en el ZIP</span>
+    </div>
+
+    <div class="folder-bar" id="folderBar" hidden></div>
+
+    <section class="first-card" id="firstCard" hidden>
+      <div class="first-title" id="firstTitle">Primer archivo</div>
+      <div class="first-row">
+        <span class="orig-name" id="firstOriginal"></span>
+        <span class="arrow" aria-hidden="true">→</span>
+        <span class="new-name" id="firstNew"></span>
+      </div>
+    </section>
+
+    <table>
+      <thead>
+        <tr>
+          <th id="thOriginal">Original</th>
+          <th id="thNew">Nuevo nombre</th>
+        </tr>
+      </thead>
+      <tbody id="previewBody">
+        <tr><td colspan="2" class="empty">Selecciona archivos o una carpeta.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="more-wrap" id="moreWrap"></div>
+    <div class="error-banner" id="errorBanner" hidden></div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script>
+    const errorBanner = document.getElementById('errorBanner');
+    window.addEventListener('error', (event) => {
+      errorBanner.hidden = false;
+      errorBanner.textContent = 'Error: ' + (event.message || 'revisa F12');
+    });
+
+    const I18N = {
+      es: {
+        title: 'Renombrador de Archivos',
+        subtitle: '100% local · Sin subir archivos',
+        lang: 'Idioma',
+        pickFiles: 'Seleccionar archivos',
+        pickFolder: 'Seleccionar carpeta',
+        downloadZip: 'Generar y descargar ZIP (sin subir)',
+        generatingZip: 'Generando ZIP...',
+        clear: 'Limpiar',
+        basePlaceholder: 'Nombre base (ej. foto_vacaciones)',
+        startTitle: 'Número inicial',
+        original: 'Original',
+        newName: 'Nuevo nombre',
+        empty: 'Selecciona archivos o una carpeta.',
+        count: (shown, total) => total === 0 ? '0 archivos' : `${shown} de ${total} archivos`,
+        showMore: (n) => `Ver ${n} más`,
+        showAll: (total) => `Todos (${total})`,
+        keepFolders: 'Estructura de carpetas intacta en el ZIP',
+        folderPrefix: 'Carpeta base:',
+        firstTitle: 'Primer archivo',
+        defaultBase: 'archivo',
+        zipSuffix: 'renombrados'
+      },
+      en: {
+        title: 'File Renamer',
+        subtitle: '100% local · No upload',
+        lang: 'Language',
+        pickFiles: 'Select files',
+        pickFolder: 'Select folder',
+        downloadZip: 'Generate & download ZIP (no upload)',
+        generatingZip: 'Generating ZIP...',
+        clear: 'Clear',
+        basePlaceholder: 'Base name (e.g. vacation_photo)',
+        startTitle: 'Start number',
+        original: 'Original',
+        newName: 'New name',
+        empty: 'Select files or a folder.',
+        count: (shown, total) => total === 0 ? '0 files' : `${shown} of ${total} files`,
+        showMore: (n) => `Show ${n} more`,
+        showAll: (total) => `All (${total})`,
+        keepFolders: 'Folder structure kept in ZIP',
+        folderPrefix: 'Base folder:',
+        firstTitle: 'First file',
+        defaultBase: 'file',
+        zipSuffix: 'renamed'
+      },
+      zh: {
+        title: '批量重命名',
+        subtitle: '100% 本地 · 不上传',
+        lang: '语言',
+        pickFiles: '选择文件',
+        pickFolder: '选择文件夹',
+        downloadZip: '本地生成并下载 ZIP',
+        generatingZip: '正在生成...',
+        clear: '清空',
+        basePlaceholder: '基础名称',
+        startTitle: '起始编号',
+        original: '原文件名',
+        newName: '新文件名',
+        empty: '请选择文件或文件夹。',
+        count: (shown, total) => total === 0 ? '0 个文件' : `显示 ${shown} / ${total}`,
+        showMore: (n) => `再看 ${n} 个`,
+        showAll: (total) => `全部 (${total})`,
+        keepFolders: 'ZIP 保留目录结构',
+        folderPrefix: '根文件夹：',
+        firstTitle: '首个文件',
+        defaultBase: 'file',
+        zipSuffix: 'renamed'
+      },
+      hi: {
+        title: 'फ़ाइल रीनेमर',
+        subtitle: '100% स्थानीय · बिना अपलोड',
+        lang: 'भाषा',
+        pickFiles: 'फ़ाइलें चुनें',
+        pickFolder: 'फ़ोल्डर चुनें',
+        downloadZip: 'ZIP बनाएं और डाउनलोड करें',
+        generatingZip: 'ZIP बन रही है...',
+        clear: 'साफ़ करें',
+        basePlaceholder: 'आधार नाम',
+        startTitle: 'शुरुआती संख्या',
+        original: 'मूल',
+        newName: 'नया नाम',
+        empty: 'फ़ाइलें या फ़ोल्डर चुनें।',
+        count: (shown, total) => total === 0 ? '0 फ़ाइलें' : `${total} में से ${shown}`,
+        showMore: (n) => `${n} और`,
+        showAll: (total) => `सभी (${total})`,
+        keepFolders: 'ZIP में फ़ोल्डर सुरक्षित',
+        folderPrefix: 'फ़ोल्डर:',
+        firstTitle: 'पहली फ़ाइल',
+        defaultBase: 'file',
+        zipSuffix: 'renamed'
+      },
+      ar: {
+        title: 'إعادة تسمية الملفات',
+        subtitle: 'محلي 100% · بدون رفع',
+        lang: 'اللغة',
+        pickFiles: 'اختيار ملفات',
+        pickFolder: 'اختيار مجلد',
+        downloadZip: 'إنشاء وتنزيل ZIP',
+        generatingZip: 'جارٍ الإنشاء...',
+        clear: 'مسح',
+        basePlaceholder: 'الاسم الأساسي',
+        startTitle: 'رقم البداية',
+        original: 'الأصلي',
+        newName: 'الجديد',
+        empty: 'اختر ملفات أو مجلدًا.',
+        count: (shown, total) => total === 0 ? '0 ملفات' : `${shown} من ${total}`,
+        showMore: (n) => `+${n}`,
+        showAll: (total) => `الكل (${total})`,
+        keepFolders: 'حفظ المجلدات داخل ZIP',
+        folderPrefix: 'المجلد:',
+        firstTitle: 'الملف الأول',
+        defaultBase: 'file',
+        zipSuffix: 'renamed'
+      },
+      pt: {
+        title: 'Renomeador de Arquivos',
+        subtitle: '100% local · Sem upload',
+        lang: 'Idioma',
+        pickFiles: 'Selecionar arquivos',
+        pickFolder: 'Selecionar pasta',
+        downloadZip: 'Gerar e baixar ZIP (sem enviar)',
+        generatingZip: 'Gerando ZIP...',
+        clear: 'Limpar',
+        basePlaceholder: 'Nome base',
+        startTitle: 'Número inicial',
+        original: 'Original',
+        newName: 'Novo nome',
+        empty: 'Selecione arquivos ou uma pasta.',
+        count: (shown, total) => total === 0 ? '0 arquivos' : `${shown} de ${total}`,
+        showMore: (n) => `Ver ${n} mais`,
+        showAll: (total) => `Todos (${total})`,
+        keepFolders: 'Pastas mantidas no ZIP',
+        folderPrefix: 'Pasta base:',
+        firstTitle: 'Primeiro arquivo',
+        defaultBase: 'arquivo',
+        zipSuffix: 'renomeados'
+      },
+      fr: {
+        title: 'Renommeur de Fichiers',
+        subtitle: '100 % local · Sans envoi',
+        lang: 'Langue',
+        pickFiles: 'Choisir fichiers',
+        pickFolder: 'Choisir dossier',
+        downloadZip: 'Générer et télécharger ZIP',
+        generatingZip: 'Génération...',
+        clear: 'Effacer',
+        basePlaceholder: 'Nom de base',
+        startTitle: 'Début',
+        original: 'Original',
+        newName: 'Nouveau nom',
+        empty: 'Choisissez des fichiers ou un dossier.',
+        count: (shown, total) => total === 0 ? '0 fichiers' : `${shown} sur ${total}`,
+        showMore: (n) => `+${n}`,
+        showAll: (total) => `Tout (${total})`,
+        keepFolders: 'Dossiers conservés dans le ZIP',
+        folderPrefix: 'Dossier :',
+        firstTitle: 'Premier fichier',
+        defaultBase: 'fichier',
+        zipSuffix: 'renommes'
+      },
+      de: {
+        title: 'Datei-Umbenenner',
+        subtitle: '100 % lokal · Kein Upload',
+        lang: 'Sprache',
+        pickFiles: 'Dateien wählen',
+        pickFolder: 'Ordner wählen',
+        downloadZip: 'ZIP erstellen & laden',
+        generatingZip: 'Erstelle ZIP...',
+        clear: 'Leeren',
+        basePlaceholder: 'Basisname',
+        startTitle: 'Startnummer',
+        original: 'Original',
+        newName: 'Neuer Name',
+        empty: 'Dateien oder Ordner wählen.',
+        count: (shown, total) => total === 0 ? '0 Dateien' : `${shown} von ${total}`,
+        showMore: (n) => `+${n}`,
+        showAll: (total) => `Alle (${total})`,
+        keepFolders: 'Ordner bleiben im ZIP',
+        folderPrefix: 'Ordner:',
+        firstTitle: 'Erste Datei',
+        defaultBase: 'datei',
+        zipSuffix: 'umbenannt'
+      },
+      ja: {
+        title: 'ファイルリネーム',
+        subtitle: '100%ローカル · 送信なし',
+        lang: '言語',
+        pickFiles: 'ファイル選択',
+        pickFolder: 'フォルダ選択',
+        downloadZip: 'ZIPを作成して保存',
+        generatingZip: '作成中...',
+        clear: 'クリア',
+        basePlaceholder: 'ベース名',
+        startTitle: '開始番号',
+        original: '元',
+        newName: '新しい名前',
+        empty: 'ファイルまたはフォルダを選択。',
+        count: (shown, total) => total === 0 ? '0件' : `${shown} / ${total}件`,
+        showMore: (n) => `+${n}件`,
+        showAll: (total) => `すべて (${total})`,
+        keepFolders: 'ZIPにフォルダ保持',
+        folderPrefix: 'フォルダ:',
+        firstTitle: '最初のファイル',
+        defaultBase: 'file',
+        zipSuffix: 'renamed'
+      },
+      ko: {
+        title: '파일 이름 변경기',
+        subtitle: '100% 로컬 · 업로드 없음',
+        lang: '언어',
+        pickFiles: '파일 선택',
+        pickFolder: '폴더 선택',
+        downloadZip: 'ZIP 생성 및 다운로드',
+        generatingZip: '생성 중...',
+        clear: '지우기',
+        basePlaceholder: '기본 이름',
+        startTitle: '시작 번호',
+        original: '원본',
+        newName: '새 이름',
+        empty: '파일이나 폴더를 선택하세요.',
+        count: (shown, total) => total === 0 ? '0개' : `${shown} / ${total}개`,
+        showMore: (n) => `+${n}개`,
+        showAll: (total) => `모두 (${total})`,
+        keepFolders: 'ZIP에 폴더 유지',
+        folderPrefix: '폴더:',
+        firstTitle: '첫 번째 파일',
+        defaultBase: 'file',
+        zipSuffix: 'renamed'
+      }
+    };
+
+    const PREVIEW_STEP = 20;
+    let currentLang = 'es';
+    let previewLimit = PREVIEW_STEP;
+    let files = [];
+    let isGenerating = false;
+
+    const el = {
+      langSelect: document.getElementById('langSelect'),
+      langLabel: document.getElementById('langLabel'),
+      titleText: document.getElementById('titleText'),
+      subtitleText: document.getElementById('subtitleText'),
+      fileInput: document.getElementById('fileInput'),
+      folderInput: document.getElementById('folderInput'),
+      pickFilesBtn: document.getElementById('pickFilesBtn'),
+      pickFolderBtn: document.getElementById('pickFolderBtn'),
+      downloadBtn: document.getElementById('downloadBtn'),
+      clearBtn: document.getElementById('clearBtn'),
+      baseNameInput: document.getElementById('baseNameInput'),
+      startNumInput: document.getElementById('startNumInput'),
+      countText: document.getElementById('countText'),
+      folderHintText: document.getElementById('folderHintText'),
+      folderBar: document.getElementById('folderBar'),
+      firstCard: document.getElementById('firstCard'),
+      firstTitle: document.getElementById('firstTitle'),
+      firstOriginal: document.getElementById('firstOriginal'),
+      firstNew: document.getElementById('firstNew'),
+      thOriginal: document.getElementById('thOriginal'),
+      thNew: document.getElementById('thNew'),
+      previewBody: document.getElementById('previewBody'),
+      moreWrap: document.getElementById('moreWrap')
+    };
+
+    function t() { return I18N[currentLang] || I18N.es; }
+
+    function getExtension(filename) {
+      const lastDot = filename.lastIndexOf('.');
+      return lastDot > 0 ? filename.slice(lastDot) : '';
+    }
+
+    function buildNewName(file, index) {
+      const dict = t();
+      const base = el.baseNameInput.value.trim() || dict.defaultBase;
+      const start = Number.isFinite(Number(el.startNumInput.value)) ? parseInt(el.startNumInput.value, 10) : 1;
+      const padWidth = Math.max(2, String(start + files.length).length);
+      const num = String(start + index).padStart(padWidth, '0');
+      return `${base}_${num}${getExtension(file.name)}`;
+    }
+
+    function splitPath(file) {
+      const rel = file.webkitRelativePath || '';
+      if (!rel.includes('/')) return { folder: '', name: file.name };
+      const parts = rel.split('/');
+      const name = parts.pop();
+      return { folder: parts.join('/'), name };
+    }
+
+    function buildZipEntryPath(file, index) {
+      const { folder } = splitPath(file);
+      const newName = buildNewName(file, index);
+      return folder ? `${folder}/${newName}` : newName;
+    }
+
+    function getCommonRootFolder() {
+      const folders = files.map((f) => splitPath(f).folder).filter(Boolean);
+      if (folders.length === 0) return '';
+      const roots = new Set(folders.map((f) => f.split('/')[0]));
+      return roots.size === 1 ? [...roots][0] : '';
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;');
+    }
+
+    function applyLanguage() {
+      const dict = t();
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+
+      el.titleText.textContent = dict.title;
+      el.subtitleText.textContent = dict.subtitle;
+      el.langLabel.textContent = dict.lang;
+      el.pickFilesBtn.textContent = dict.pickFiles;
+      el.pickFolderBtn.textContent = dict.pickFolder;
+      el.downloadBtn.textContent = isGenerating ? dict.generatingZip : dict.downloadZip;
+      el.clearBtn.textContent = dict.clear;
+      el.baseNameInput.placeholder = dict.basePlaceholder;
+      el.startNumInput.title = dict.startTitle;
+      el.firstTitle.textContent = dict.firstTitle;
+      el.thOriginal.textContent = dict.original;
+      el.thNew.textContent = dict.newName;
+      el.folderHintText.textContent = dict.keepFolders;
+
+      renderPreview();
+    }
+
+    function renderPreview() {
+      const dict = t();
+      const total = files.length;
+
+      el.downloadBtn.disabled = total === 0 || isGenerating;
+      el.clearBtn.disabled = total === 0 || isGenerating;
+
+      if (total === 0) {
+        el.folderBar.hidden = true;
+        el.firstCard.hidden = true;
+        el.countText.textContent = dict.count(0, 0);
+        el.previewBody.innerHTML = `<tr><td colspan="2" class="empty">${escapeHtml(dict.empty)}</td></tr>`;
+        el.moreWrap.innerHTML = '';
+        return;
+      }
+
+      const shown = Math.min(previewLimit, total);
+      el.countText.textContent = dict.count(shown, total);
+
+      const commonRoot = getCommonRootFolder();
+      if (commonRoot) {
+        el.folderBar.hidden = false;
+        el.folderBar.innerHTML = `${escapeHtml(dict.folderPrefix)} <strong>${escapeHtml(commonRoot)}</strong>`;
+      } else {
+        el.folderBar.hidden = true;
+      }
+
+      const first = splitPath(files[0]);
+      const firstNewName = buildNewName(files[0], 0);
+      el.firstCard.hidden = false;
+      el.firstOriginal.textContent = first.name;
+      el.firstNew.textContent = firstNewName;
+
+      const rest = files.slice(1, shown);
+      if (rest.length === 0) {
+        el.previewBody.innerHTML = '';
+      } else {
+        el.previewBody.innerHTML = rest.map((file, idx) => {
+          const realIndex = idx + 1;
+          const { folder, name } = splitPath(file);
+          const newName = buildNewName(file, realIndex);
+          const sub = (!commonRoot && folder) ? `<span class="subpath">${escapeHtml(folder)}</span>` : '';
+          return `
+            <tr>
+              <td><span class="orig-name">${escapeHtml(name)}</span>${sub}</td>
+              <td><span class="new-name">${escapeHtml(newName)}</span>${sub}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      const remaining = total - shown;
+      if (remaining > 0) {
+        const step = Math.min(PREVIEW_STEP, remaining);
+        el.moreWrap.innerHTML = `
+          <button type="button" class="secondary" id="showMoreBtn">${escapeHtml(dict.showMore(step))}</button>
+          <button type="button" class="secondary" id="showAllBtn">${escapeHtml(dict.showAll(total))}</button>
+        `;
+        document.getElementById('showMoreBtn').addEventListener('click', () => {
+          previewLimit += PREVIEW_STEP;
+          renderPreview();
+        });
+        document.getElementById('showAllBtn').addEventListener('click', () => {
+          previewLimit = total;
+          renderPreview();
+        });
+      } else {
+        el.moreWrap.innerHTML = '';
+      }
+    }
+
+    function setFiles(newFiles) {
+      files = Array.from(newFiles || []);
+      previewLimit = PREVIEW_STEP;
+      renderPreview();
+    }
+
+    el.langSelect.addEventListener('change', (e) => { currentLang = e.target.value; applyLanguage(); });
+    el.pickFilesBtn.addEventListener('click', () => el.fileInput.click());
+    el.pickFolderBtn.addEventListener('click', () => el.folderInput.click());
+    el.fileInput.addEventListener('change', (e) => setFiles(e.target.files));
+    el.folderInput.addEventListener('change', (e) => setFiles(e.target.files));
+    el.clearBtn.addEventListener('click', () => { el.fileInput.value = ''; el.folderInput.value = ''; setFiles([]); });
+    el.baseNameInput.addEventListener('input', renderPreview);
+    el.startNumInput.addEventListener('input', renderPreview);
+
+    el.downloadBtn.addEventListener('click', async () => {
+      if (files.length === 0 || isGenerating) return;
+      const dict = t();
+      isGenerating = true;
+      applyLanguage();
+
+      try {
+        const zip = new JSZip();
+        files.forEach((file, i) => zip.file(buildZipEntryPath(file, i), file));
+        const blob = await zip.generateAsync({ type: 'blob' });
+        const url = URL.createObjectURL(blob);
+
+        const base = el.baseNameInput.value.trim() || dict.defaultBase;
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `${base}_${dict.zipSuffix}.zip`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+      } finally {
+        isGenerating = false;
+        applyLanguage();
+      }
+    });
+
+    applyLanguage();
+  </script>
+</body>
+</html>
