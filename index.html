@@ -538,3 +538,163 @@
         step3Title: 'Téléchargez le ZIP', step3Desc: 'Création locale en mémoire sans aucun envoi.',
         faq1Q: 'Mes fichiers sont-ils envoyés ?', faq1A: 'Non, tout se fait en local avec JSZip.',
         faq2Q: 'Les sous-dossiers sont-ils gardés ?', faq2A: 'Oui, la hiérarchie est conservée.',
+        faq3Q: 'Y a-t-il des limites de mémoire (sur mobile) ?', faq3A: 'Oui. Les très gros lots peuvent ralentir le téléphone ; divisez-les.',
+        privTitle: 'Politique de confidentialité', privLocalLabel: 'Fichiers locaux :', privLocalText: 'Nous ne stockons, ne lisons ni ne transmettons vos fichiers.',
+        privAdsLabel: 'Publicité et cookies (Google AdSense) :', privAdsText: 'Ce site peut afficher des annonces tierces (comme Google AdSense) avec des cookies.',
+        privAdsLink: 'Paramètres des annonces Google', privContactLabel: 'Contact :', footerNote: 'Traitement local · Aucun envoi'
+      },
+      de: {
+        title: 'Datei-Umbenenner', badgeLocal: '100 % lokal', subtitle: '100 % lokal · Kein Upload', lang: 'Sprache',
+        tabTool: 'Werkzeug', tabHow: 'So geht’s', tabFaq: 'FAQ', tabPrivacy: 'Datenschutz',
+        pickFiles: 'Dateien wählen', pickFolder: 'Ordner wählen', downloadZip: 'ZIP erstellen und laden', generatingZip: 'ZIP wird erstellt...', clear: 'Leeren',
+        basePlaceholder: 'Basisname', startTitle: 'Startnummer', original: 'Original', newName: 'Neuer Name', empty: 'Dateien oder Ordner wählen.',
+        count: (s, t) => t === 0 ? '0 Dateien' : `${s} von ${t}`, showMore: (n) => `${n} weitere`, showAll: (t) => `Alle (${t})`,
+        keepFolders: 'Ordnerstruktur bleibt im ZIP', folderPrefix: 'Basisordner:', firstTitle: 'Erste Datei', defaultBase: 'datei', zipSuffix: 'umbenannt', jszipMissing: 'JSZip konnte nicht geladen werden.',
+        step1Title: 'Dateien oder Ordner wählen', step1Desc: 'Einzelne Dateien oder einen Ordner samt Unterordnern wählen.',
+        step2Title: 'Muster und Start festlegen', step2Desc: 'Basisname und Startnummer eingeben, Vorschau prüfen.',
+        step3Title: 'ZIP herunterladen', step3Desc: 'Der Browser erstellt das ZIP lokal, ohne Upload.',
+        faq1Q: 'Werden meine Dateien hochgeladen?', faq1A: 'Nein, alles geschieht lokal mit JSZip.',
+        faq2Q: 'Bleiben Unterordner erhalten?', faq2A: 'Ja, die Struktur bleibt erhalten.',
+        faq3Q: 'Gibt es Speichergrenzen?', faq3A: 'Ja. Sehr große Stapel bitte aufteilen.',
+        privTitle: 'Datenschutzerklärung', privLocalLabel: 'Lokale Dateien:', privLocalText: 'Wir speichern, lesen und übertragen deine Dateien nicht.',
+        privAdsLabel: 'Werbung und Cookies (Google AdSense):', privAdsText: 'Diese Seite kann Anzeigen von Dritten (z. B. Google AdSense) mit Cookies zeigen.',
+        privAdsLink: 'Google-Anzeigeneinstellungen', privContactLabel: 'Kontakt:', footerNote: 'Lokale Verarbeitung · Kein Upload'
+      },
+      ja: {
+        title: 'ファイル名一括変更', badgeLocal: '100% ローカル', subtitle: '100% ローカル · アップロードなし', lang: '言語',
+        tabTool: 'ツール', tabHow: '使い方', tabFaq: 'FAQ', tabPrivacy: 'プライバシー',
+        pickFiles: 'ファイルを選択', pickFolder: 'フォルダを選択', downloadZip: 'ZIPを作成してダウンロード', generatingZip: 'ZIP作成中...', clear: 'クリア',
+        basePlaceholder: '基本名', startTitle: '開始番号', original: '元の名前', newName: '新しい名前', empty: 'ファイルかフォルダを選択してください。',
+        count: (s, t) => t === 0 ? '0 ファイル' : `${s} / ${t}`, showMore: (n) => `さらに ${n} 件`, showAll: (t) => `すべて (${t})`,
+        keepFolders: 'ZIP内のフォルダ構成を維持', folderPrefix: '基本フォルダ:', firstTitle: '最初のファイル', defaultBase: 'file', zipSuffix: 'renamed', jszipMissing: 'JSZipを読み込めませんでした。',
+        step1Title: 'ファイルかフォルダを選ぶ', step1Desc: 'ファイルまたはサブフォルダを含むフォルダを選びます。',
+        step2Title: '名前と番号を設定', step2Desc: '基本名と開始番号を入力し、プレビューを確認します。',
+        step3Title: 'ZIPをダウンロード', step3Desc: 'アップロードせずブラウザ内でZIPを作成します。',
+        faq1Q: 'ファイルはサーバーに送られますか？', faq1A: 'いいえ。すべてブラウザ内で処理されます。',
+        faq2Q: 'サブフォルダは維持されますか？', faq2A: 'はい、構成はそのままです。',
+        faq3Q: 'メモリの制限はありますか？', faq3A: 'はい。大量の場合は分割してください。',
+        privTitle: 'プライバシーポリシー', privLocalLabel: 'ローカルファイル:', privLocalText: '選択したファイルは保存・閲覧・送信しません。',
+        privAdsLabel: '広告とCookie（Google AdSense）:', privAdsText: '当サイトはCookieを使う第三者広告（Google AdSenseなど）を表示する場合があります。',
+        privAdsLink: 'Google 広告設定', privContactLabel: 'お問い合わせ:', footerNote: 'ローカル処理 · アップロードなし'
+      },
+      ko: {
+        title: '파일 이름 일괄 변경', badgeLocal: '100% 로컬', subtitle: '100% 로컬 · 업로드 없음', lang: '언어',
+        tabTool: '도구', tabHow: '사용 방법', tabFaq: 'FAQ', tabPrivacy: '개인정보',
+        pickFiles: '파일 선택', pickFolder: '폴더 선택', downloadZip: 'ZIP 생성 및 다운로드', generatingZip: 'ZIP 생성 중...', clear: '지우기',
+        basePlaceholder: '기본 이름', startTitle: '시작 번호', original: '원본', newName: '새 이름', empty: '파일이나 폴더를 선택하세요.',
+        count: (s, t) => t === 0 ? '파일 0개' : `${s} / ${t}`, showMore: (n) => `${n}개 더 보기`, showAll: (t) => `전체 (${t})`,
+        keepFolders: 'ZIP에 폴더 구조 유지', folderPrefix: '기본 폴더:', firstTitle: '첫 번째 파일', defaultBase: 'file', zipSuffix: 'renamed', jszipMissing: 'JSZip을 불러오지 못했습니다.',
+        step1Title: '파일 또는 폴더 선택', step1Desc: '파일이나 하위 폴더를 포함한 폴더를 선택합니다.',
+        step2Title: '이름과 번호 설정', step2Desc: '기본 이름과 시작 번호를 입력하고 미리보기를 확인합니다.',
+        step3Title: 'ZIP 다운로드', step3Desc: '업로드 없이 브라우저에서 ZIP을 만듭니다.',
+        faq1Q: '파일이 서버에 업로드되나요?', faq1A: '아니요. 모두 브라우저에서 처리됩니다.',
+        faq2Q: '하위 폴더가 유지되나요?', faq2A: '네, 구조가 유지됩니다.',
+        faq3Q: '메모리 제한이 있나요?', faq3A: '네. 파일이 많으면 나눠서 처리하세요.',
+        privTitle: '개인정보 처리방침', privLocalLabel: '로컬 파일:', privLocalText: '선택한 파일을 저장, 열람, 전송하지 않습니다.',
+        privAdsLabel: '광고 및 쿠키(Google AdSense):', privAdsText: '이 사이트는 쿠키를 사용하는 제3자 광고(Google AdSense 등)를 표시할 수 있습니다.',
+        privAdsLink: 'Google 광고 설정', privContactLabel: '연락처:', footerNote: '로컬 처리 · 업로드 없음'
+      }
+    };
+
+    const $ = (id) => document.getElementById(id);
+    let t = I18N.es, files = [], limit = 50;
+    const pathOf = (f) => f.webkitRelativePath || f.name;
+
+    function newPath(file, i) {
+      const parts = pathOf(file).split('/');
+      const name = parts.pop();
+      const dot = name.lastIndexOf('.');
+      const ext = dot > 0 ? name.slice(dot) : '';
+      const base = $('baseNameInput').value.trim().replace(/[\\/:*?"<>|]/g, '_') || t.defaultBase;
+      const start = Math.max(0, parseInt($('startNumInput').value, 10) || 0);
+      return [...parts, `${base}_${start + i}${ext}`].join('/');
+    }
+
+    function render() {
+      const total = files.length, shown = Math.min(limit, total);
+      $('countText').textContent = t.count(shown, total);
+      $('downloadBtn').disabled = $('clearBtn').disabled = !total;
+      const body = $('previewBody');
+      body.textContent = '';
+      if (!total) {
+        const td = body.insertRow().insertCell();
+        td.colSpan = 2; td.className = 'empty'; td.textContent = t.empty;
+      }
+      files.slice(0, shown).forEach((f, i) => {
+        const row = body.insertRow();
+        row.insertCell().textContent = pathOf(f);
+        row.insertCell().textContent = newPath(f, i);
+      });
+      $('firstCard').hidden = !total;
+      if (total) {
+        $('firstOriginal').textContent = pathOf(files[0]);
+        $('firstNew').textContent = newPath(files[0], 0);
+      }
+      const root = total ? files[0].webkitRelativePath.split('/')[0] : '';
+      $('folderBar').hidden = !root;
+      $('folderBar').textContent = root ? `${t.folderPrefix} ${root}` : '';
+      $('moreWrap').textContent = '';
+      if (total > shown) {
+        [[t.showMore(Math.min(50, total - shown)), limit + 50], [t.showAll(total), total]].forEach(([label, next]) => {
+          const b = document.createElement('button');
+          b.type = 'button'; b.className = 'secondary'; b.textContent = label;
+          b.onclick = () => { limit = next; render(); };
+          $('moreWrap').append(b);
+        });
+      }
+    }
+
+    function applyLanguage(code) {
+      if (!I18N[code]) code = 'es';
+      t = I18N[code];
+      document.documentElement.lang = code;
+      document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+      document.title = t.title;
+      const ids = { titleText: 'title', subtitleText: 'subtitle', langLabel: 'lang', pickFilesBtn: 'pickFiles', pickFolderBtn: 'pickFolder',
+        downloadBtn: 'downloadZip', clearBtn: 'clear', folderHintText: 'keepFolders', thOriginal: 'original', thNew: 'newName',
+        footerHow: 'tabHow', footerFaq: 'tabFaq', footerPrivacy: 'tabPrivacy' };
+      Object.entries(ids).forEach(([id, key]) => { $(id).textContent = t[key]; });
+      // ids que coinciden con el nombre de la clave
+      Object.keys(t).forEach((key) => { if ($(key)) $(key).textContent = t[key]; });
+      $('baseNameInput').placeholder = t.basePlaceholder;
+      $('startNumInput').title = t.startTitle;
+      $('langSelect').value = code;
+      try { localStorage.setItem('lang', code); } catch (e) {}
+      render();
+    }
+
+    function load(list) { files = [...list]; limit = 50; render(); }
+    ['file', 'folder'].forEach((kind) => {
+      const input = $(`${kind}Input`);
+      $(kind === 'file' ? 'pickFilesBtn' : 'pickFolderBtn').onclick = () => input.click();
+      input.onchange = () => { load(input.files); input.value = ''; };
+    });
+    $('clearBtn').onclick = () => load([]);
+    $('baseNameInput').oninput = $('startNumInput').oninput = render;
+    $('langSelect').onchange = (e) => applyLanguage(e.target.value);
+
+    $('downloadBtn').onclick = async () => {
+      if (!window.JSZip) return showError(t.jszipMissing);
+      const btn = $('downloadBtn');
+      btn.disabled = true; btn.textContent = t.generatingZip;
+      try {
+        const zip = new JSZip();
+        files.forEach((f, i) => zip.file(newPath(f, i), f));
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(await zip.generateAsync({ type: 'blob' }));
+        a.download = `${$('baseNameInput').value.trim() || t.defaultBase}_${t.zipSuffix}.zip`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      } catch (e) {
+        showError(e.message);
+      } finally {
+        btn.textContent = t.downloadZip; btn.disabled = !files.length;
+      }
+    };
+
+    let saved = 'es';
+    try { saved = localStorage.getItem('lang') || 'es'; } catch (e) {}
+    applyLanguage(saved);
+  </script>
+</body>
+</html>
