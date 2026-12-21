@@ -3,7 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Renombra archivos y carpetas en lote directamente en tu navegador, conservando subcarpetas y descargando un ZIP sin subir nada a servidores." />
   <title>Renombrador de Archivos</title>
+
+  <!-- Google AdSense: pega aquí tu script de verificación cuando solicites la cuenta (gabrielochoa.admin@gmail.com) -->
+  <!-- <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXX" crossorigin="anonymous"></script> -->
+
   <style>
     :root {
       --bg: #0f172a;
@@ -23,6 +28,7 @@
       background: var(--bg);
       color: var(--text);
       padding: 2rem 1rem;
+      line-height: 1.5;
     }
 
     .app {
@@ -149,6 +155,7 @@
     @media (max-width: 680px) {
       .first-row { grid-template-columns: 1fr; }
       .arrow { display: none; }
+      .controls { grid-template-columns: 1fr; }
     }
 
     table {
@@ -188,6 +195,64 @@
     }
 
     .hidden-input { display: none; }
+
+    /* Sección informativa discreta para AdSense */
+    .info-section {
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .info-section h2 {
+      color: var(--text);
+      font-size: 1.05rem;
+      margin: 1.25rem 0 0.5rem;
+    }
+
+    .info-section h2:first-child { margin-top: 0; }
+
+    .steps {
+      margin: 0;
+      padding-left: 1.25rem;
+    }
+
+    [dir="rtl"] .steps { padding-left: 0; padding-right: 1.25rem; }
+
+    .steps li { margin-bottom: 0.35rem; }
+
+    details {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.65rem 0.85rem;
+      margin-bottom: 0.55rem;
+    }
+
+    summary {
+      cursor: pointer;
+      color: var(--text);
+      font-weight: 550;
+    }
+
+    details p {
+      margin: 0.5rem 0 0;
+      font-size: 0.86rem;
+    }
+
+    .privacy-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      font-size: 0.85rem;
+    }
+
+    .privacy-box p { margin: 0 0 0.55rem; }
+    .privacy-box p:last-child { margin-bottom: 0; }
+    .privacy-box a { color: var(--accent); text-decoration: none; }
+    .privacy-box a:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
@@ -259,14 +324,48 @@
 
     <div class="more-wrap" id="moreWrap"></div>
     <div class="error-banner" id="errorBanner" hidden></div>
+
+    <section class="info-section" aria-label="Información y privacidad">
+      <h2>Cómo funciona</h2>
+      <ol class="steps">
+        <li><strong>Elige tus archivos o carpeta:</strong> usa los botones de selección para cargar uno o varios archivos, o una carpeta completa con subcarpetas.</li>
+        <li><strong>Define el patrón:</strong> escribe un nombre base (por ejemplo, <code>foto_vacaciones</code>) y el número inicial; revisa la vista previa al instante.</li>
+        <li><strong>Descarga tu ZIP:</strong> el navegador empaqueta los archivos renombrados en memoria y descarga el <code>.zip</code> sin enviar nada a un servidor.</li>
+      </ol>
+
+      <h2>Preguntas frecuentes (FAQ)</h2>
+      <details>
+        <summary>¿Mis archivos se suben a algún servidor?</summary>
+        <p>No. Todo el renombrado y la compresión ZIP ocurren 100% en tu navegador mediante JavaScript y JSZip.</p>
+      </details>
+      <details>
+        <summary>¿Se conservan las subcarpetas al descargar el ZIP?</summary>
+        <p>Sí. Cuando seleccionas una carpeta, la herramienta mantiene la jerarquía interna de subcarpetas dentro del archivo ZIP generado.</p>
+      </details>
+      <details>
+        <summary>¿Hay límites de tamaño o memoria (especialmente en móvil)?</summary>
+        <p>Sí. Como el ZIP se arma en la memoria RAM del dispositivo, lotes muy grandes o videos pesados pueden fallar o ralentizar el navegador—especialmente en celulares. Para lotes grandes, conviene dividirlos en carpetas más pequeñas.</p>
+      </details>
+
+      <h2>Política de privacidad</h2>
+      <div class="privacy-box">
+        <p><strong>Datos y archivos:</strong> No almacenamos, leemos ni transmitimos los archivos que seleccionas. La herramienta opera de forma local en tu sesión.</p>
+        <p><strong>Cookies y publicidad (Google AdSense):</strong> Este sitio puede mostrar anuncios de terceros (como Google AdSense), que pueden usar cookies o identificadores similares para medir rendimiento o mostrar anuncios relevantes según tu configuración. Puedes administrar tus preferencias de anuncios en <a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer">Configuración de anuncios de Google</a>.</p>
+        <p><strong>Contacto:</strong> Para consultas sobre privacidad o el sitio, escribe a <a href="mailto:gabrielochoa.admin@gmail.com">gabrielochoa.admin@gmail.com</a>.</p>
+      </div>
+    </section>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script>
     const errorBanner = document.getElementById('errorBanner');
-    window.addEventListener('error', (event) => {
+    function showError(msg) {
       errorBanner.hidden = false;
-      errorBanner.textContent = 'Error: ' + (event.message || 'revisa F12');
+      errorBanner.textContent = msg;
+    }
+
+    window.addEventListener('error', (event) => {
+      showError('Error: ' + (event.message || 'revisa F12'));
     });
 
     const I18N = {
@@ -291,7 +390,8 @@
         folderPrefix: 'Carpeta base:',
         firstTitle: 'Primer archivo',
         defaultBase: 'archivo',
-        zipSuffix: 'renombrados'
+        zipSuffix: 'renombrados',
+        jszipMissing: 'No se pudo cargar JSZip. Recarga la página o revisa tu conexión.'
       },
       en: {
         title: 'File Renamer',
@@ -314,7 +414,8 @@
         folderPrefix: 'Base folder:',
         firstTitle: 'First file',
         defaultBase: 'file',
-        zipSuffix: 'renamed'
+        zipSuffix: 'renamed',
+        jszipMissing: 'JSZip failed to load. Refresh the page or check your connection.'
       },
       zh: {
         title: '批量重命名',
@@ -337,7 +438,8 @@
         folderPrefix: '根文件夹：',
         firstTitle: '首个文件',
         defaultBase: 'file',
-        zipSuffix: 'renamed'
+        zipSuffix: 'renamed',
+        jszipMissing: 'JSZip 加载失败，请刷新页面或检查网络。'
       },
       hi: {
         title: 'फ़ाइल रीनेमर',
@@ -360,7 +462,8 @@
         folderPrefix: 'फ़ोल्डर:',
         firstTitle: 'पहली फ़ाइल',
         defaultBase: 'file',
-        zipSuffix: 'renamed'
+        zipSuffix: 'renamed',
+        jszipMissing: 'JSZip लोड नहीं हो सका। कृपया पेज रीफ़्रेश करें।'
       },
       ar: {
         title: 'إعادة تسمية الملفات',
@@ -383,7 +486,8 @@
         folderPrefix: 'المجلد:',
         firstTitle: 'الملف الأول',
         defaultBase: 'file',
-        zipSuffix: 'renamed'
+        zipSuffix: 'renamed',
+        jszipMissing: 'تعذر تحميل JSZip. أعد تحميل الصفحة.'
       },
       pt: {
         title: 'Renomeador de Arquivos',
@@ -406,7 +510,8 @@
         folderPrefix: 'Pasta base:',
         firstTitle: 'Primeiro arquivo',
         defaultBase: 'arquivo',
-        zipSuffix: 'renomeados'
+        zipSuffix: 'renomeados',
+        jszipMissing: 'Falha ao carregar JSZip. Recarregue a página.'
       },
       fr: {
         title: 'Renommeur de Fichiers',
@@ -429,7 +534,8 @@
         folderPrefix: 'Dossier :',
         firstTitle: 'Premier fichier',
         defaultBase: 'fichier',
-        zipSuffix: 'renommes'
+        zipSuffix: 'renommes',
+        jszipMissing: 'Échec du chargement de JSZip. Rechargez la page.'
       },
       de: {
         title: 'Datei-Umbenenner',
@@ -452,7 +558,8 @@
         folderPrefix: 'Ordner:',
         firstTitle: 'Erste Datei',
         defaultBase: 'datei',
-        zipSuffix: 'umbenannt'
+        zipSuffix: 'umbenannt',
+        jszipMissing: 'JSZip konnte nicht geladen werden. Seite neu laden.'
       },
       ja: {
         title: 'ファイルリネーム',
@@ -475,7 +582,8 @@
         folderPrefix: 'フォルダ:',
         firstTitle: '最初のファイル',
         defaultBase: 'file',
-        zipSuffix: 'renamed'
+        zipSuffix: 'renamed',
+        jszipMissing: 'JSZipの読み込みに失敗しました。再読み込みしてください。'
       },
       ko: {
         title: '파일 이름 변경기',
@@ -498,7 +606,8 @@
         folderPrefix: '폴더:',
         firstTitle: '첫 번째 파일',
         defaultBase: 'file',
-        zipSuffix: 'renamed'
+        zipSuffix: 'renamed',
+        jszipMissing: 'JSZip을 불러오지 못했습니다. 새로고침해 주세요.'
       }
     };
 
@@ -690,6 +799,12 @@
     el.downloadBtn.addEventListener('click', async () => {
       if (files.length === 0 || isGenerating) return;
       const dict = t();
+
+      if (typeof JSZip === 'undefined') {
+        showError(dict.jszipMissing);
+        return;
+      }
+
       isGenerating = true;
       applyLanguage();
 
@@ -707,6 +822,8 @@
         link.click();
         link.remove();
         URL.revokeObjectURL(url);
+      } catch (err) {
+        showError('Error al generar ZIP: ' + (err && err.message ? err.message : 'intenta con menos archivos'));
       } finally {
         isGenerating = false;
         applyLanguage();
