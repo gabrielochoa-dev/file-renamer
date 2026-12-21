@@ -6,7 +6,7 @@
   <meta name="description" content="Renombra archivos y carpetas en lote directamente en tu navegador, conservando subcarpetas y descargando un ZIP sin subir nada a servidores." />
   <title>Renombrador de Archivos</title>
 
-  <!-- Google AdSense: pega aquí tu script de verificación cuando solicites la cuenta (gabrielochoa.admin@gmail.com) -->
+  <!-- Google AdSense: reemplaza ca-pub-XXXX con tu ID de editor y quita el comentario de la etiqueta. -->
   <!-- <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXX" crossorigin="anonymous"></script> -->
 
   <style>
@@ -219,11 +219,26 @@
       .topbar, .panel, .footer-note { padding-left: 1.1rem; padding-right: 1.1rem; }
       .tabs { padding-left: 1.1rem; padding-right: 1.1rem; }
     }
+    .stepper { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; list-style: none; padding: 0; margin: 0 0 1.25rem; }
+    .stepper button { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; gap: 0.35rem; background: none; color: var(--muted); border: 0; border-top: 3px solid currentColor; border-radius: 0; padding: 0.6rem 0.2rem; font-size: 0.82rem; }
+    .stepper b { font-size: 1.1rem; }
+    .stepper [aria-current="step"] { color: var(--text); }
+    .stepper button:disabled { opacity: 0.4; }
+    .step h2 { margin: 0 0 0.25rem; font-size: 1.15rem; }
+    .step-help { margin: 0 0 1rem; color: var(--muted); }
+    .drop { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; padding: 2rem 1rem; border: 2px dashed var(--muted); border-radius: 12px; }
+    .step-nav { display: flex; justify-content: space-between; gap: 0.5rem; margin-top: 1rem; }
+    .step[hidden] { display: none; }
+    #pickFilesBtn, #pickFolderBtn { flex: 1 1 14rem; max-width: 20rem; display: flex; flex-direction: column; align-items: center; gap: 0.4rem; padding: 1.25rem 1rem; font-size: 1.05rem; }
+    #pickFilesBtn::before { content: "📄"; font-size: 2rem; }
+    #pickFolderBtn::before { content: "📁"; font-size: 2rem; }
+    #pickFilesBtn::after, #pickFolderBtn::after { content: attr(data-help); font-size: 0.82rem; font-weight: 400; opacity: 0.85; }
   </style>
 </head>
 <body>
   <main class="app">
-    <header class="topbar">
+    <!-- Encabezado y selector de idioma -->
+      <header class="topbar">
       <div>
         <div class="title-row">
           <h1 id="titleText">Renombrador de Archivos</h1>
@@ -248,7 +263,8 @@
       </div>
     </header>
 
-    <nav class="tabs" role="tablist" aria-label="Sections">
+    <!-- Pestañas principales -->
+      <nav class="tabs" role="tablist" aria-label="Sections">
       <button type="button" class="tab-btn" role="tab" id="tabTool" aria-selected="true" data-panel="panelTool">Herramienta</button>
       <button type="button" class="tab-btn" role="tab" id="tabHow" aria-selected="false" data-panel="panelHow">Cómo funciona</button>
       <button type="button" class="tab-btn" role="tab" id="tabFaq" aria-selected="false" data-panel="panelFaq">FAQ</button>
@@ -256,57 +272,59 @@
     </nav>
 
     <section class="panel" id="panelTool" role="tabpanel" aria-labelledby="tabTool">
-      <div class="picker-box">
-        <div class="actions">
-          <input id="fileInput" class="hidden-input" type="file" multiple />
-          <input id="folderInput" class="hidden-input" type="file" webkitdirectory directory multiple />
-          <button type="button" class="secondary" id="pickFilesBtn">Seleccionar archivos</button>
-          <button type="button" class="secondary" id="pickFolderBtn">Seleccionar carpeta</button>
-          <button type="button" id="downloadBtn" disabled>Generar y descargar ZIP (sin subir)</button>
-          <button type="button" class="secondary" id="clearBtn" disabled>Limpiar</button>
+      <!-- Asistente de 3 pasos -->
+      <ol class="stepper">
+        <li><button type="button" data-step="1"><b>1</b><span></span></button></li>
+        <li><button type="button" data-step="2"><b>2</b><span></span></button></li>
+        <li><button type="button" data-step="3"><b>3</b><span></span></button></li>
+      </ol>
+
+      <div class="step" data-view="1">
+        <h2>Elige archivos o carpeta</h2><p class="step-help"></p>
+        <input id="fileInput" class="hidden-input" type="file" multiple />
+        <input id="folderInput" class="hidden-input" type="file" webkitdirectory directory multiple />
+        <div class="drop">
+          <button type="button" id="pickFilesBtn">Seleccionar archivos</button>
+          <button type="button" id="pickFolderBtn">Seleccionar carpeta</button>
         </div>
       </div>
 
-      <div class="controls">
-        <input id="baseNameInput" type="text" placeholder="Nombre base (ej. foto_vacaciones)" />
-        <input id="startNumInput" type="number" value="1" min="0" title="Número inicial" />
-      </div>
-
-      <div class="meta">
-        <span id="countText">0 archivos</span>
-        <span id="folderHintText">Estructura de carpetas intacta en el ZIP</span>
-      </div>
-
-      <div class="folder-bar" id="folderBar" hidden></div>
-
-      <section class="first-card" id="firstCard" hidden>
-        <div class="first-title" id="firstTitle">Primer archivo</div>
-        <div class="first-row">
-          <span class="orig-name" id="firstOriginal"></span>
-          <span class="arrow" aria-hidden="true">→</span>
-          <span class="new-name" id="firstNew"></span>
+      <div class="step" data-view="2" hidden>
+        <h2>Define patrón y número</h2><p class="step-help"></p>
+        <div class="controls">
+          <input id="baseNameInput" type="text" />
+          <input id="startNumInput" type="number" value="1" min="0" />
         </div>
-      </section>
-
-      <div class="table-scroll">
-        <table>
-          <thead>
-            <tr>
-              <th id="thOriginal">Original</th>
-              <th id="thNew">Nuevo nombre</th>
-            </tr>
-          </thead>
-          <tbody id="previewBody">
-            <tr><td colspan="2" class="empty">Selecciona archivos o una carpeta.</td></tr>
-          </tbody>
-        </table>
+        <div class="folder-bar" id="folderBar" hidden></div>
+        <div class="table-scroll"><table>
+          <thead><tr><th id="thOriginal">Original</th><th id="thNew">Nuevo nombre</th></tr></thead>
+          <tbody id="previewBody"></tbody>
+        </table></div>
+        <div class="more-wrap" id="moreWrap"></div>
       </div>
 
-      <div class="more-wrap" id="moreWrap"></div>
+      <div class="step" data-view="3" hidden>
+        <h2>Descarga tu ZIP</h2><p class="step-help"></p>
+        <section class="first-card" id="firstCard" hidden>
+          <div class="first-title" id="firstTitle"></div>
+          <div class="first-row"><span class="orig-name" id="firstOriginal"></span><span class="arrow" aria-hidden="true">→</span><span class="new-name" id="firstNew"></span></div>
+        </section>
+        <div class="drop"><button type="button" id="downloadBtn" disabled></button></div>
+      </div>
+
+      <div class="meta"><span id="countText"></span><span id="folderHintText"></span></div>
+      <div class="step-nav">
+        <button type="button" class="secondary" id="backBtn"></button>
+        <button type="button" class="secondary" id="clearBtn" disabled></button>
+        <button type="button" id="nextBtn"></button>
+      </div>
       <div class="error-banner" id="errorBanner" hidden></div>
     </section>
 
     <section class="panel" id="panelHow" role="tabpanel" aria-labelledby="tabHow" hidden>
+      <!-- Contenido sobre el sitio: ayuda al visitante y a la revisión de AdSense -->
+      <h2 id="aboutTitle"></h2>
+      <p id="aboutText"></p>
       <div class="doc-grid">
         <article class="step-card">
           <div class="step-num">1</div>
@@ -346,11 +364,19 @@
         <h2 id="privTitle">Política de privacidad</h2>
         <p><strong id="privLocalLabel">Archivos locales:</strong> <span id="privLocalText">No almacenamos, leemos ni transmitimos los archivos seleccionados.</span></p>
         <p><strong id="privAdsLabel">Publicidad y cookies (Google AdSense):</strong> <span id="privAdsText">Este sitio puede mostrar anuncios de terceros (como Google AdSense) con cookies según tus preferencias.</span> <a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer" id="privAdsLink">Configuración de anuncios de Google</a>.</p>
-        <p><strong id="privContactLabel">Contacto:</strong> <a href="mailto:gabrielochoa.admin@gmail.com">gabrielochoa.admin@gmail.com</a>.</p>
+        <p id="privCookies"></p>
+        <ul>
+          <li><a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer" id="linkGoogleData"></a></li>
+          <li><a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer" id="linkOptOut"></a></li>
+        </ul>
+        <p id="privTech"></p>
+        <p id="privUpdated"></p>
+        <p><strong id="privContactLabel">Contacto:</strong> <a href="mailto:gabrielochoa.personal@gmail.com">gabrielochoa.personal@gmail.com</a>.</p>
       </div>
     </section>
 
-    <footer class="footer-note">
+    <!-- Pie de página -->
+      <footer class="footer-note">
       <span id="footerNote">Procesamiento local · Sin subida de archivos</span>
       <div class="footer-links">
         <button type="button" data-jump="panelHow" id="footerHow">Cómo funciona</button>
@@ -362,13 +388,24 @@
 
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script>
+    /*
+     * Renombrador de Archivos. Todo se procesa en el navegador: ningún archivo se envía.
+     * Orden: errores > pestañas > traducciones > estado > vista previa > idioma > eventos.
+     */
+    'use strict';
+
     const errorBanner = document.getElementById('errorBanner');
     function showError(msg) {
       if (!errorBanner) return;
       errorBanner.hidden = false;
       errorBanner.textContent = msg;
     }
-    window.addEventListener('error', (event) => showError('Error: ' + (event.message || 'revisa F12')));
+    // Solo se muestran errores de esta página, no los de scripts externos (p. ej. anuncios)
+    window.addEventListener('error', (event) => {
+      if (event.filename === location.href.split('#')[0]) showError('Error: ' + event.message);
+    });
+
+    // --- Pestañas ---
 
     const tabButtons = [...document.querySelectorAll('.tab-btn')];
     const panels = [...document.querySelectorAll('.panel')];
@@ -384,6 +421,7 @@
       });
     });
 
+    // --- Traducciones: cada idioma usa las mismas claves ---
     const I18N = {
       es: {
         title: 'Renombrador de Archivos', badgeLocal: '100% local', subtitle: '100% local · Sin subir archivos', lang: 'Idioma',
@@ -596,10 +634,32 @@
       }
     };
 
+    // Textos legales: en español e inglés; los demás idiomas muestran el inglés
+    const LEGAL = {
+      es: {
+        aboutTitle: 'Acerca de esta herramienta',
+        aboutText: 'Renombrador de Archivos es una herramienta gratuita para poner nombres ordenados y numerados a muchos archivos a la vez, por ejemplo fotos de un viaje o documentos de trabajo. Los archivos originales no se modifican: recibes copias renombradas dentro de un ZIP.',
+        privCookies: 'Proveedores externos, incluido Google, usan cookies para mostrar anuncios basados en tus visitas anteriores a este u otros sitios web. Las cookies de publicidad permiten a Google y a sus socios mostrarte anuncios según esas visitas. Puedes desactivar la publicidad personalizada en la configuración de anuncios de Google o en aboutads.info.',
+        linkGoogleData: 'Cómo usa Google los datos de sitios asociados', linkOptOut: 'Desactivar publicidad personalizada de otros proveedores',
+        privTech: 'Este sitio guarda tu idioma preferido en el almacenamiento local de tu navegador. La librería JSZip se carga desde jsDelivr y, como todo servidor, puede recibir tu dirección IP.',
+        privUpdated: 'Última actualización: 21 de diciembre de 2026.'
+      },
+      en: {
+        aboutTitle: 'About this tool',
+        aboutText: 'File Renamer is a free tool that gives many files tidy, numbered names at once, such as trip photos or work documents. Your originals are not changed: you get renamed copies inside a ZIP.',
+        privCookies: 'Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this or other websites. Advertising cookies let Google and its partners serve ads based on those visits. You can opt out of personalized advertising in Google Ads Settings or at aboutads.info.',
+        linkGoogleData: 'How Google uses data from partner sites', linkOptOut: 'Opt out of personalized ads from other vendors',
+        privTech: 'This site saves your language choice in your browser’s local storage. The JSZip library is loaded from jsDelivr which, like any server, may receive your IP address.',
+        privUpdated: 'Last updated: December 21, 2026.'
+      }
+    };
+
+    // --- Estado y utilidades ---
     const $ = (id) => document.getElementById(id);
     let t = I18N.es, files = [], limit = 50;
     const pathOf = (f) => f.webkitRelativePath || f.name;
 
+    // Construye la ruta nueva: conserva carpetas y extensión
     function newPath(file, i) {
       const parts = pathOf(file).split('/');
       const name = parts.pop();
@@ -610,6 +670,36 @@
       return [...parts, `${base}_${start + i}${ext}`].join('/');
     }
 
+    let step = 1;
+    // Muestra el paso n (sin archivos solo existe el paso 1)
+    function go(n) {
+      step = files.length ? Math.min(3, Math.max(1, n)) : 1;
+      document.querySelectorAll('.step').forEach((el) => {
+        const i = Number(el.dataset.view);
+        el.hidden = i !== step;
+        el.querySelector('h2').textContent = t[`step${i}Title`];
+        el.querySelector('.step-help').textContent = t[`step${i}Desc`];
+      });
+      document.querySelectorAll('[data-step]').forEach((b) => {
+        const i = Number(b.dataset.step);
+        b.querySelector('span').textContent = t[`step${i}Title`];
+        b.disabled = i > 1 && !files.length;
+        b.toggleAttribute('aria-current', i === step);
+        if (i === step) b.setAttribute('aria-current', 'step');
+      });
+      const rtl = document.documentElement.dir === 'rtl';
+      $('backBtn').textContent = rtl ? '→' : '←';
+      $('nextBtn').textContent = rtl ? '←' : '→';
+      $('backBtn').setAttribute('aria-label', t[`step${Math.max(1, step - 1)}Title`]);
+      $('nextBtn').setAttribute('aria-label', t[`step${Math.min(3, step + 1)}Title`]);
+      $('backBtn').style.visibility = step > 1 ? 'visible' : 'hidden';
+      $('nextBtn').style.visibility = step < 3 && files.length ? 'visible' : 'hidden';
+    }
+    document.querySelectorAll('[data-step]').forEach((b) => { b.onclick = () => go(Number(b.dataset.step)); });
+    $('backBtn').onclick = () => go(step - 1);
+    $('nextBtn').onclick = () => go(step + 1);
+
+    // Actualiza contador, vista previa y botones según el estado
     function render() {
       const total = files.length, shown = Math.min(limit, total);
       $('countText').textContent = t.count(shown, total);
@@ -633,6 +723,7 @@
       const root = total ? files[0].webkitRelativePath.split('/')[0] : '';
       $('folderBar').hidden = !root;
       $('folderBar').textContent = root ? `${t.folderPrefix} ${root}` : '';
+      go(step);
       $('moreWrap').textContent = '';
       if (total > shown) {
         [[t.showMore(Math.min(50, total - shown)), limit + 50], [t.showAll(total), total]].forEach(([label, next]) => {
@@ -644,6 +735,20 @@
       }
     }
 
+    const PICK_HELP = {
+      es: ['Elige uno o varios archivos', 'Incluye todo lo que hay dentro, con sus subcarpetas'],
+      en: ['Choose one or more files', 'Includes everything inside, subfolders too'],
+      zh: ['选择一个或多个文件', '包含其中所有内容和子文件夹'],
+      hi: ['एक या कई फ़ाइलें चुनें', 'सबफ़ोल्डर सहित अंदर की सभी फ़ाइलें'],
+      ar: ['اختر ملفًا واحدًا أو أكثر', 'يشمل كل ما بداخله والمجلدات الفرعية'],
+      pt: ['Escolha um ou vários arquivos', 'Inclui tudo o que há dentro, com subpastas'],
+      fr: ['Choisissez un ou plusieurs fichiers', 'Inclut tout son contenu et les sous-dossiers'],
+      de: ['Eine oder mehrere Dateien wählen', 'Alles darin, auch Unterordner'],
+      ja: ['1つまたは複数のファイルを選ぶ', 'サブフォルダも含めて中身すべて'],
+      ko: ['파일 하나 또는 여러 개 선택', '하위 폴더를 포함한 모든 파일']
+    };
+
+    // --- Idioma ---
     function applyLanguage(code) {
       if (!I18N[code]) code = 'es';
       t = I18N[code];
@@ -656,6 +761,8 @@
       Object.entries(ids).forEach(([id, key]) => { $(id).textContent = t[key]; });
       // ids que coinciden con el nombre de la clave
       Object.keys(t).forEach((key) => { if ($(key)) $(key).textContent = t[key]; });
+      [$('pickFilesBtn').dataset.help, $('pickFolderBtn').dataset.help] = PICK_HELP[code];
+      Object.entries(LEGAL[code] || LEGAL.en).forEach(([id, text]) => { $(id).textContent = text; });
       $('baseNameInput').placeholder = t.basePlaceholder;
       $('startNumInput').title = t.startTitle;
       $('langSelect').value = code;
@@ -663,7 +770,8 @@
       render();
     }
 
-    function load(list) { files = [...list]; limit = 50; render(); }
+    // --- Eventos ---
+    function load(list) { files = [...list]; limit = 50; step = files.length ? 2 : 1; render(); }
     ['file', 'folder'].forEach((kind) => {
       const input = $(`${kind}Input`);
       $(kind === 'file' ? 'pickFilesBtn' : 'pickFolderBtn').onclick = () => input.click();
@@ -695,6 +803,11 @@
     let saved = 'es';
     try { saved = localStorage.getItem('lang') || 'es'; } catch (e) {}
     applyLanguage(saved);
+
+    // Enlace directo a la política de privacidad: index.html#privacidad
+    const openFromHash = () => { if (location.hash === '#privacidad') activateTab('panelPrivacy'); };
+    window.addEventListener('hashchange', openFromHash);
+    openFromHash();
   </script>
 </body>
 </html>
