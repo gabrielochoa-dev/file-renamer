@@ -11,33 +11,42 @@
 
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #162033;
-      --surface: #1e293b;
-      --text: #f8fafc;
+      --bg: #0b1120;
+      --card: #111a2e;
+      --surface: #17233b;
+      --surface-2: #0f172a;
+      --text: #f1f5f9;
       --muted: #94a3b8;
       --accent: #38bdf8;
-      --border: #293548;
+      --accent-ink: #061220;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --radius: 14px;
+      --radius-sm: 10px;
     }
 
     * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: var(--bg);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(900px 420px at 50% -120px, rgba(56, 189, 248, 0.14), transparent 65%),
+        var(--bg);
       color: var(--text);
-      padding: 2rem 1rem;
-      line-height: 1.5;
+      padding: 2rem 1rem 3rem;
+      line-height: 1.55;
+      font-variant-numeric: tabular-nums;
     }
 
     .app {
-      max-width: 840px;
+      max-width: 900px;
       margin: 0 auto;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 1.5rem;
+      border-radius: var(--radius);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
     }
 
     .topbar {
@@ -46,47 +55,108 @@
       align-items: center;
       gap: 1rem;
       flex-wrap: wrap;
-      margin-bottom: 1.25rem;
+      padding: 1.35rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
     }
 
-    h1 { margin: 0; font-size: 1.45rem; font-weight: 650; }
-    p.sub { margin: 0.2rem 0 0; color: var(--muted); font-size: 0.9rem; }
+    h1 {
+      margin: 0;
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
 
-    .lang-box {
-      display: flex;
-      align-items: center;
-      gap: 0.45rem;
+    p.sub {
+      margin: 0.2rem 0 0;
       color: var(--muted);
       font-size: 0.88rem;
     }
 
+    .lang-box {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
     select, input, button {
-      border-radius: 8px;
-      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
       padding: 0.65rem 0.85rem;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
+      font-family: inherit;
     }
 
     select, input {
-      background: var(--bg);
+      background: var(--surface-2);
       color: var(--text);
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
     }
 
     button {
       cursor: pointer;
       font-weight: 600;
       background: var(--accent);
-      color: #0f172a;
-      border: none;
+      color: var(--accent-ink);
+      border: 1px solid transparent;
+      transition: transform 0.08s ease, filter 0.15s ease, background 0.15s ease;
     }
+
+    button:hover:not(:disabled) { filter: brightness(1.06); }
+    button:active:not(:disabled) { transform: translateY(1px); }
 
     button.secondary {
-      background: transparent;
+      background: var(--surface-2);
       color: var(--text);
-      border: 1px solid var(--border);
+      border-color: var(--border-strong);
     }
 
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.secondary:hover:not(:disabled) {
+      background: var(--surface);
+    }
+
+    button:disabled { opacity: 0.42; cursor: not-allowed; }
+
+    /* Tabs de navegación limpia */
+    .tabs {
+      display: flex;
+      gap: 0.25rem;
+      padding: 0.5rem 1.5rem 0;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      border-bottom: 2px solid transparent;
+      border-radius: 8px 8px 0 0;
+      padding: 0.65rem 0.9rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+
+    .tab-btn[aria-selected="true"] {
+      color: var(--accent);
+      background: var(--card);
+      border-color: var(--border);
+      border-bottom-color: var(--card);
+      margin-bottom: -1px;
+    }
+
+    .panel { padding: 1.5rem; }
+    .panel[hidden] { display: none; }
 
     .actions {
       display: flex;
@@ -97,9 +167,9 @@
 
     .controls {
       display: grid;
-      grid-template-columns: 1fr 130px;
+      grid-template-columns: 1fr 135px;
       gap: 0.65rem;
-      margin-bottom: 1rem;
+      margin-bottom: 0.9rem;
     }
 
     .meta {
@@ -108,8 +178,8 @@
       gap: 0.75rem;
       flex-wrap: wrap;
       color: var(--muted);
-      font-size: 0.86rem;
-      margin-bottom: 0.85rem;
+      font-size: 0.85rem;
+      margin-bottom: 0.75rem;
     }
 
     .folder-bar {
@@ -117,27 +187,32 @@
       align-items: center;
       gap: 0.4rem;
       flex-wrap: wrap;
-      padding: 0.55rem 0.75rem;
-      border-radius: 8px;
-      background: var(--bg);
+      padding: 0.55rem 0.8rem;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
       color: var(--muted);
       font-size: 0.84rem;
       margin-bottom: 0.85rem;
     }
 
-    .folder-bar strong { color: var(--text); font-weight: 500; }
+    .folder-bar[hidden] { display: none; }
+    .folder-bar strong { color: var(--text); font-weight: 600; }
 
     .first-card {
       background: var(--surface);
-      border-radius: 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
       padding: 0.85rem 1rem;
-      margin-bottom: 1rem;
+      margin-bottom: 0.9rem;
     }
 
+    .first-card[hidden] { display: none; }
+
     .first-title {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--muted);
-      margin-bottom: 0.45rem;
+      margin-bottom: 0.35rem;
     }
 
     .first-row {
@@ -152,10 +227,13 @@
     .orig-name { color: var(--muted); word-break: break-all; }
     .new-name { color: var(--accent); font-weight: 600; word-break: break-all; }
 
-    @media (max-width: 680px) {
-      .first-row { grid-template-columns: 1fr; }
-      .arrow { display: none; }
-      .controls { grid-template-columns: 1fr; }
+    /* Contenedor con altura acotada para no empujar el contenido inferior */
+    .table-scroll {
+      max-height: 340px;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
     }
 
     table {
@@ -164,100 +242,177 @@
       font-size: 0.88rem;
     }
 
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: var(--surface);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.8rem;
+      border-bottom: 1px solid var(--border-strong);
+    }
+
     th, td {
       text-align: left;
-      padding: 0.55rem 0.4rem;
+      padding: 0.6rem 0.75rem;
       border-bottom: 1px solid var(--border);
       vertical-align: top;
     }
 
     [dir="rtl"] th, [dir="rtl"] td { text-align: right; }
 
-    th { color: var(--muted); font-weight: 500; font-size: 0.82rem; }
+    tbody tr:last-child td { border-bottom: none; }
     .subpath { display: block; font-size: 0.76rem; color: var(--muted); margin-top: 0.15rem; }
-    .empty { color: var(--muted); text-align: center; padding: 1.5rem; }
+    .empty { color: var(--muted); text-align: center; padding: 2rem 1rem; }
 
     .more-wrap {
       display: flex;
       gap: 0.6rem;
       justify-content: center;
-      margin-top: 1rem;
+      margin-top: 0.9rem;
       flex-wrap: wrap;
     }
 
     .error-banner {
-      margin-top: 0.75rem;
+      margin-top: 0.85rem;
       padding: 0.7rem 0.9rem;
-      border-radius: 8px;
+      border-radius: var(--radius-sm);
       background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.35);
       color: #fecaca;
       font-size: 0.86rem;
     }
 
-    .hidden-input { display: none; }
+    .error-banner[hidden] { display: none; }
 
-    /* Sección informativa discreta para AdSense */
-    .info-section {
-      margin-top: 2rem;
-      padding-top: 1.5rem;
-      border-top: 1px solid var(--border);
-      color: var(--muted);
-      font-size: 0.9rem;
+    /* Paneles editoriales (Cómo funciona, FAQ, Privacidad) */
+    .doc-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.85rem;
     }
 
-    .info-section h2 {
-      color: var(--text);
-      font-size: 1.05rem;
-      margin: 1.25rem 0 0.5rem;
+    .step-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 1rem;
     }
 
-    .info-section h2:first-child { margin-top: 0; }
+    .step-num {
+      display: inline-grid;
+      place-items: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.84rem;
+      margin-bottom: 0.55rem;
+    }
 
-    .steps {
+    .step-card h2 {
+      margin: 0 0 0.35rem;
+      font-size: 0.96rem;
+    }
+
+    .step-card p {
       margin: 0;
-      padding-left: 1.25rem;
+      color: var(--muted);
+      font-size: 0.86rem;
     }
-
-    [dir="rtl"] .steps { padding-left: 0; padding-right: 1.25rem; }
-
-    .steps li { margin-bottom: 0.35rem; }
 
     details {
-      background: var(--bg);
+      background: var(--surface-2);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 0.65rem 0.85rem;
-      margin-bottom: 0.55rem;
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 1rem;
+      margin-bottom: 0.65rem;
     }
 
     summary {
       cursor: pointer;
-      color: var(--text);
-      font-weight: 550;
+      font-weight: 600;
+      font-size: 0.92rem;
     }
 
     details p {
-      margin: 0.5rem 0 0;
-      font-size: 0.86rem;
+      margin: 0.55rem 0 0;
+      color: var(--muted);
+      font-size: 0.88rem;
     }
 
-    .privacy-box {
-      background: var(--bg);
+    .privacy-card {
+      background: var(--surface-2);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 0.85rem 1rem;
-      font-size: 0.85rem;
+      border-radius: var(--radius-sm);
+      padding: 1.1rem 1.2rem;
+      color: var(--muted);
+      font-size: 0.9rem;
     }
 
-    .privacy-box p { margin: 0 0 0.55rem; }
-    .privacy-box p:last-child { margin-bottom: 0; }
-    .privacy-box a { color: var(--accent); text-decoration: none; }
-    .privacy-box a:hover { text-decoration: underline; }
+    .privacy-card h2 {
+      margin: 0 0 0.6rem;
+      font-size: 1.02rem;
+      color: var(--text);
+    }
+
+    .privacy-card p { margin: 0 0 0.65rem; }
+    .privacy-card p:last-child { margin-bottom: 0; }
+    .privacy-card strong { color: var(--text); }
+    .privacy-card a { color: var(--accent); text-decoration: none; }
+    .privacy-card a:hover { text-decoration: underline; }
+
+    .footer-note {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      padding: 0.9rem 1.5rem;
+      border-top: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .footer-links button {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 500;
+    }
+
+    .footer-links button:hover { color: var(--accent); }
+
+    .hidden-input { display: none; }
+
+    @media (max-width: 760px) {
+      .doc-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 680px) {
+      .first-row { grid-template-columns: 1fr; }
+      .arrow { display: none; }
+      .controls { grid-template-columns: 1fr; }
+      .topbar, .panel, .footer-note { padding-left: 1.1rem; padding-right: 1.1rem; }
+      .tabs { padding-left: 1.1rem; padding-right: 1.1rem; }
+    }
   </style>
 </head>
 <body>
   <main class="app">
-    <div class="topbar">
+    <header class="topbar">
       <div>
         <h1 id="titleText">Renombrador de Archivos</h1>
         <p class="sub" id="subtitleText">100% local · Sin subir archivos</p>
@@ -277,83 +432,121 @@
           <option value="ko">한국어</option>
         </select>
       </div>
-    </div>
+    </header>
 
-    <div class="actions">
-      <input id="fileInput" class="hidden-input" type="file" multiple />
-      <input id="folderInput" class="hidden-input" type="file" webkitdirectory directory multiple />
+    <nav class="tabs" role="tablist" aria-label="Secciones">
+      <button type="button" class="tab-btn" role="tab" id="tabTool" aria-selected="true" data-panel="panelTool">Herramienta</button>
+      <button type="button" class="tab-btn" role="tab" id="tabHow" aria-selected="false" data-panel="panelHow">Cómo funciona</button>
+      <button type="button" class="tab-btn" role="tab" id="tabFaq" aria-selected="false" data-panel="panelFaq">FAQ</button>
+      <button type="button" class="tab-btn" role="tab" id="tabPrivacy" aria-selected="false" data-panel="panelPrivacy">Privacidad</button>
+    </nav>
 
-      <button type="button" class="secondary" id="pickFilesBtn">Seleccionar archivos</button>
-      <button type="button" class="secondary" id="pickFolderBtn">Seleccionar carpeta</button>
-      <button type="button" id="downloadBtn" disabled>Generar y descargar ZIP (sin subir)</button>
-      <button type="button" class="secondary" id="clearBtn" disabled>Limpiar</button>
-    </div>
+    <!-- Panel 1: Herramienta -->
+    <section class="panel" id="panelTool" role="tabpanel" aria-labelledby="tabTool">
+      <div class="actions">
+        <input id="fileInput" class="hidden-input" type="file" multiple />
+        <input id="folderInput" class="hidden-input" type="file" webkitdirectory directory multiple />
 
-    <div class="controls">
-      <input id="baseNameInput" type="text" placeholder="Nombre base (ej. foto_vacaciones)" />
-      <input id="startNumInput" type="number" value="1" min="0" title="Número inicial" />
-    </div>
+        <button type="button" class="secondary" id="pickFilesBtn">Seleccionar archivos</button>
+        <button type="button" class="secondary" id="pickFolderBtn">Seleccionar carpeta</button>
+        <button type="button" id="downloadBtn" disabled>Generar y descargar ZIP (sin subir)</button>
+        <button type="button" class="secondary" id="clearBtn" disabled>Limpiar</button>
+      </div>
 
-    <div class="meta">
-      <span id="countText">0 archivos</span>
-      <span id="folderHintText">Estructura de carpetas intacta en el ZIP</span>
-    </div>
+      <div class="controls">
+        <input id="baseNameInput" type="text" placeholder="Nombre base (ej. foto_vacaciones)" />
+        <input id="startNumInput" type="number" value="1" min="0" title="Número inicial" />
+      </div>
 
-    <div class="folder-bar" id="folderBar" hidden></div>
+      <div class="meta">
+        <span id="countText">0 archivos</span>
+        <span id="folderHintText">Estructura de carpetas intacta en el ZIP</span>
+      </div>
 
-    <section class="first-card" id="firstCard" hidden>
-      <div class="first-title" id="firstTitle">Primer archivo</div>
-      <div class="first-row">
-        <span class="orig-name" id="firstOriginal"></span>
-        <span class="arrow" aria-hidden="true">→</span>
-        <span class="new-name" id="firstNew"></span>
+      <div class="folder-bar" id="folderBar" hidden></div>
+
+      <section class="first-card" id="firstCard" hidden>
+        <div class="first-title" id="firstTitle">Primer archivo</div>
+        <div class="first-row">
+          <span class="orig-name" id="firstOriginal"></span>
+          <span class="arrow" aria-hidden="true">→</span>
+          <span class="new-name" id="firstNew"></span>
+        </div>
+      </section>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th id="thOriginal">Original</th>
+              <th id="thNew">Nuevo nombre</th>
+            </tr>
+          </thead>
+          <tbody id="previewBody">
+            <tr><td colspan="2" class="empty">Selecciona archivos o una carpeta.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="more-wrap" id="moreWrap"></div>
+      <div class="error-banner" id="errorBanner" hidden></div>
+    </section>
+
+    <!-- Panel 2: Cómo funciona -->
+    <section class="panel" id="panelHow" role="tabpanel" aria-labelledby="tabHow" hidden>
+      <div class="doc-grid">
+        <article class="step-card">
+          <div class="step-num">1</div>
+          <h2>Elige archivos o carpeta</h2>
+          <p>Selecciona archivos sueltos o una carpeta completa conservando la jerarquía de subcarpetas.</p>
+        </article>
+        <article class="step-card">
+          <div class="step-num">2</div>
+          <h2>Define patrón y número</h2>
+          <p>Escribe un nombre base (ej. <code>foto_vacaciones</code>) y el número inicial; revisa la vista previa al instante.</p>
+        </article>
+        <article class="step-card">
+          <div class="step-num">3</div>
+          <h2>Descarga tu ZIP</h2>
+          <p>El navegador arma el archivo <code>.zip</code> en memoria local sin subir tus archivos a ningún servidor.</p>
+        </article>
       </div>
     </section>
 
-    <table>
-      <thead>
-        <tr>
-          <th id="thOriginal">Original</th>
-          <th id="thNew">Nuevo nombre</th>
-        </tr>
-      </thead>
-      <tbody id="previewBody">
-        <tr><td colspan="2" class="empty">Selecciona archivos o una carpeta.</td></tr>
-      </tbody>
-    </table>
-
-    <div class="more-wrap" id="moreWrap"></div>
-    <div class="error-banner" id="errorBanner" hidden></div>
-
-    <section class="info-section" aria-label="Información y privacidad">
-      <h2>Cómo funciona</h2>
-      <ol class="steps">
-        <li><strong>Elige tus archivos o carpeta:</strong> usa los botones de selección para cargar uno o varios archivos, o una carpeta completa con subcarpetas.</li>
-        <li><strong>Define el patrón:</strong> escribe un nombre base (por ejemplo, <code>foto_vacaciones</code>) y el número inicial; revisa la vista previa al instante.</li>
-        <li><strong>Descarga tu ZIP:</strong> el navegador empaqueta los archivos renombrados en memoria y descarga el <code>.zip</code> sin enviar nada a un servidor.</li>
-      </ol>
-
-      <h2>Preguntas frecuentes (FAQ)</h2>
-      <details>
+    <!-- Panel 3: FAQ -->
+    <section class="panel" id="panelFaq" role="tabpanel" aria-labelledby="tabFaq" hidden>
+      <details open>
         <summary>¿Mis archivos se suben a algún servidor?</summary>
-        <p>No. Todo el renombrado y la compresión ZIP ocurren 100% en tu navegador mediante JavaScript y JSZip.</p>
+        <p>No. Todo el renombrado y la generación del ZIP se ejecutan en tu navegador mediante JavaScript y JSZip.</p>
       </details>
       <details>
-        <summary>¿Se conservan las subcarpetas al descargar el ZIP?</summary>
-        <p>Sí. Cuando seleccionas una carpeta, la herramienta mantiene la jerarquía interna de subcarpetas dentro del archivo ZIP generado.</p>
+        <summary>¿Se conservan las subcarpetas dentro del ZIP?</summary>
+        <p>Sí. Cuando eliges una carpeta con subcarpetas, se respeta su ruta interna dentro del ZIP descargado.</p>
       </details>
       <details>
-        <summary>¿Hay límites de tamaño o memoria (especialmente en móvil)?</summary>
-        <p>Sí. Como el ZIP se arma en la memoria RAM del dispositivo, lotes muy grandes o videos pesados pueden fallar o ralentizar el navegador—especialmente en celulares. Para lotes grandes, conviene dividirlos en carpetas más pequeñas.</p>
+        <summary>¿Existen límites de memoria (en especial en móvil)?</summary>
+        <p>Sí. Como el ZIP se construye en memoria RAM, lotes muy grandes o videos pesados pueden fallar o frenar el dispositivo—sobre todo en celulares. Divide lotes grandes en carpetas más pequeñas.</p>
       </details>
+    </section>
 
-      <h2>Política de privacidad</h2>
-      <div class="privacy-box">
-        <p><strong>Datos y archivos:</strong> No almacenamos, leemos ni transmitimos los archivos que seleccionas. La herramienta opera de forma local en tu sesión.</p>
-        <p><strong>Cookies y publicidad (Google AdSense):</strong> Este sitio puede mostrar anuncios de terceros (como Google AdSense), que pueden usar cookies o identificadores similares para medir rendimiento o mostrar anuncios relevantes según tu configuración. Puedes administrar tus preferencias de anuncios en <a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer">Configuración de anuncios de Google</a>.</p>
-        <p><strong>Contacto:</strong> Para consultas sobre privacidad o el sitio, escribe a <a href="mailto:gabrielochoa.admin@gmail.com">gabrielochoa.admin@gmail.com</a>.</p>
+    <!-- Panel 4: Privacidad -->
+    <section class="panel" id="panelPrivacy" role="tabpanel" aria-labelledby="tabPrivacy" hidden>
+      <div class="privacy-card">
+        <h2>Política de privacidad</h2>
+        <p><strong>Archivos locales:</strong> No almacenamos, leemos ni transmitimos los archivos que seleccionas en la herramienta.</p>
+        <p><strong>Publicidad y cookies (Google AdSense):</strong> Este sitio puede utilizar servicios de anuncios de terceros (como Google AdSense), los cuales pueden emplear cookies o identificadores para medición o personalización según tus preferencias. Puedes gestionarlas en <a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer">Configuración de anuncios de Google</a>.</p>
+        <p><strong>Contacto:</strong> <a href="mailto:gabrielochoa.admin@gmail.com">gabrielochoa.admin@gmail.com</a>.</p>
       </div>
     </section>
+
+    <footer class="footer-note">
+      <span>Procesamiento local · Sin subida de archivos</span>
+      <div class="footer-links">
+        <button type="button" data-jump="panelHow">Cómo funciona</button>
+        <button type="button" data-jump="panelFaq">FAQ</button>
+        <button type="button" data-jump="panelPrivacy">Privacidad</button>
+      </div>
+    </footer>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
@@ -368,11 +561,32 @@
       showError('Error: ' + (event.message || 'revisa F12'));
     });
 
+    // Cambio de pestañas accesibles
+    const tabButtons = [...document.querySelectorAll('.tab-btn')];
+    const panels = [...document.querySelectorAll('.panel')];
+
+    function activateTab(panelId) {
+      panels.forEach((p) => { p.hidden = p.id !== panelId; });
+      tabButtons.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.panel === panelId)));
+    }
+
+    tabButtons.forEach((btn) => btn.addEventListener('click', () => activateTab(btn.dataset.panel)));
+    document.querySelectorAll('[data-jump]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activateTab(btn.dataset.jump);
+        document.querySelector('.tabs').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+    });
+
     const I18N = {
       es: {
         title: 'Renombrador de Archivos',
         subtitle: '100% local · Sin subir archivos',
         lang: 'Idioma',
+        tabTool: 'Herramienta',
+        tabHow: 'Cómo funciona',
+        tabFaq: 'FAQ',
+        tabPrivacy: 'Privacidad',
         pickFiles: 'Seleccionar archivos',
         pickFolder: 'Seleccionar carpeta',
         downloadZip: 'Generar y descargar ZIP (sin subir)',
@@ -397,6 +611,10 @@
         title: 'File Renamer',
         subtitle: '100% local · No upload',
         lang: 'Language',
+        tabTool: 'Tool',
+        tabHow: 'How it works',
+        tabFaq: 'FAQ',
+        tabPrivacy: 'Privacy',
         pickFiles: 'Select files',
         pickFolder: 'Select folder',
         downloadZip: 'Generate & download ZIP (no upload)',
@@ -416,198 +634,6 @@
         defaultBase: 'file',
         zipSuffix: 'renamed',
         jszipMissing: 'JSZip failed to load. Refresh the page or check your connection.'
-      },
-      zh: {
-        title: '批量重命名',
-        subtitle: '100% 本地 · 不上传',
-        lang: '语言',
-        pickFiles: '选择文件',
-        pickFolder: '选择文件夹',
-        downloadZip: '本地生成并下载 ZIP',
-        generatingZip: '正在生成...',
-        clear: '清空',
-        basePlaceholder: '基础名称',
-        startTitle: '起始编号',
-        original: '原文件名',
-        newName: '新文件名',
-        empty: '请选择文件或文件夹。',
-        count: (shown, total) => total === 0 ? '0 个文件' : `显示 ${shown} / ${total}`,
-        showMore: (n) => `再看 ${n} 个`,
-        showAll: (total) => `全部 (${total})`,
-        keepFolders: 'ZIP 保留目录结构',
-        folderPrefix: '根文件夹：',
-        firstTitle: '首个文件',
-        defaultBase: 'file',
-        zipSuffix: 'renamed',
-        jszipMissing: 'JSZip 加载失败，请刷新页面或检查网络。'
-      },
-      hi: {
-        title: 'फ़ाइल रीनेमर',
-        subtitle: '100% स्थानीय · बिना अपलोड',
-        lang: 'भाषा',
-        pickFiles: 'फ़ाइलें चुनें',
-        pickFolder: 'फ़ोल्डर चुनें',
-        downloadZip: 'ZIP बनाएं और डाउनलोड करें',
-        generatingZip: 'ZIP बन रही है...',
-        clear: 'साफ़ करें',
-        basePlaceholder: 'आधार नाम',
-        startTitle: 'शुरुआती संख्या',
-        original: 'मूल',
-        newName: 'नया नाम',
-        empty: 'फ़ाइलें या फ़ोल्डर चुनें।',
-        count: (shown, total) => total === 0 ? '0 फ़ाइलें' : `${total} में से ${shown}`,
-        showMore: (n) => `${n} और`,
-        showAll: (total) => `सभी (${total})`,
-        keepFolders: 'ZIP में फ़ोल्डर सुरक्षित',
-        folderPrefix: 'फ़ोल्डर:',
-        firstTitle: 'पहली फ़ाइल',
-        defaultBase: 'file',
-        zipSuffix: 'renamed',
-        jszipMissing: 'JSZip लोड नहीं हो सका। कृपया पेज रीफ़्रेश करें।'
-      },
-      ar: {
-        title: 'إعادة تسمية الملفات',
-        subtitle: 'محلي 100% · بدون رفع',
-        lang: 'اللغة',
-        pickFiles: 'اختيار ملفات',
-        pickFolder: 'اختيار مجلد',
-        downloadZip: 'إنشاء وتنزيل ZIP',
-        generatingZip: 'جارٍ الإنشاء...',
-        clear: 'مسح',
-        basePlaceholder: 'الاسم الأساسي',
-        startTitle: 'رقم البداية',
-        original: 'الأصلي',
-        newName: 'الجديد',
-        empty: 'اختر ملفات أو مجلدًا.',
-        count: (shown, total) => total === 0 ? '0 ملفات' : `${shown} من ${total}`,
-        showMore: (n) => `+${n}`,
-        showAll: (total) => `الكل (${total})`,
-        keepFolders: 'حفظ المجلدات داخل ZIP',
-        folderPrefix: 'المجلد:',
-        firstTitle: 'الملف الأول',
-        defaultBase: 'file',
-        zipSuffix: 'renamed',
-        jszipMissing: 'تعذر تحميل JSZip. أعد تحميل الصفحة.'
-      },
-      pt: {
-        title: 'Renomeador de Arquivos',
-        subtitle: '100% local · Sem upload',
-        lang: 'Idioma',
-        pickFiles: 'Selecionar arquivos',
-        pickFolder: 'Selecionar pasta',
-        downloadZip: 'Gerar e baixar ZIP (sem enviar)',
-        generatingZip: 'Gerando ZIP...',
-        clear: 'Limpar',
-        basePlaceholder: 'Nome base',
-        startTitle: 'Número inicial',
-        original: 'Original',
-        newName: 'Novo nome',
-        empty: 'Selecione arquivos ou uma pasta.',
-        count: (shown, total) => total === 0 ? '0 arquivos' : `${shown} de ${total}`,
-        showMore: (n) => `Ver ${n} mais`,
-        showAll: (total) => `Todos (${total})`,
-        keepFolders: 'Pastas mantidas no ZIP',
-        folderPrefix: 'Pasta base:',
-        firstTitle: 'Primeiro arquivo',
-        defaultBase: 'arquivo',
-        zipSuffix: 'renomeados',
-        jszipMissing: 'Falha ao carregar JSZip. Recarregue a página.'
-      },
-      fr: {
-        title: 'Renommeur de Fichiers',
-        subtitle: '100 % local · Sans envoi',
-        lang: 'Langue',
-        pickFiles: 'Choisir fichiers',
-        pickFolder: 'Choisir dossier',
-        downloadZip: 'Générer et télécharger ZIP',
-        generatingZip: 'Génération...',
-        clear: 'Effacer',
-        basePlaceholder: 'Nom de base',
-        startTitle: 'Début',
-        original: 'Original',
-        newName: 'Nouveau nom',
-        empty: 'Choisissez des fichiers ou un dossier.',
-        count: (shown, total) => total === 0 ? '0 fichiers' : `${shown} sur ${total}`,
-        showMore: (n) => `+${n}`,
-        showAll: (total) => `Tout (${total})`,
-        keepFolders: 'Dossiers conservés dans le ZIP',
-        folderPrefix: 'Dossier :',
-        firstTitle: 'Premier fichier',
-        defaultBase: 'fichier',
-        zipSuffix: 'renommes',
-        jszipMissing: 'Échec du chargement de JSZip. Rechargez la page.'
-      },
-      de: {
-        title: 'Datei-Umbenenner',
-        subtitle: '100 % lokal · Kein Upload',
-        lang: 'Sprache',
-        pickFiles: 'Dateien wählen',
-        pickFolder: 'Ordner wählen',
-        downloadZip: 'ZIP erstellen & laden',
-        generatingZip: 'Erstelle ZIP...',
-        clear: 'Leeren',
-        basePlaceholder: 'Basisname',
-        startTitle: 'Startnummer',
-        original: 'Original',
-        newName: 'Neuer Name',
-        empty: 'Dateien oder Ordner wählen.',
-        count: (shown, total) => total === 0 ? '0 Dateien' : `${shown} von ${total}`,
-        showMore: (n) => `+${n}`,
-        showAll: (total) => `Alle (${total})`,
-        keepFolders: 'Ordner bleiben im ZIP',
-        folderPrefix: 'Ordner:',
-        firstTitle: 'Erste Datei',
-        defaultBase: 'datei',
-        zipSuffix: 'umbenannt',
-        jszipMissing: 'JSZip konnte nicht geladen werden. Seite neu laden.'
-      },
-      ja: {
-        title: 'ファイルリネーム',
-        subtitle: '100%ローカル · 送信なし',
-        lang: '言語',
-        pickFiles: 'ファイル選択',
-        pickFolder: 'フォルダ選択',
-        downloadZip: 'ZIPを作成して保存',
-        generatingZip: '作成中...',
-        clear: 'クリア',
-        basePlaceholder: 'ベース名',
-        startTitle: '開始番号',
-        original: '元',
-        newName: '新しい名前',
-        empty: 'ファイルまたはフォルダを選択。',
-        count: (shown, total) => total === 0 ? '0件' : `${shown} / ${total}件`,
-        showMore: (n) => `+${n}件`,
-        showAll: (total) => `すべて (${total})`,
-        keepFolders: 'ZIPにフォルダ保持',
-        folderPrefix: 'フォルダ:',
-        firstTitle: '最初のファイル',
-        defaultBase: 'file',
-        zipSuffix: 'renamed',
-        jszipMissing: 'JSZipの読み込みに失敗しました。再読み込みしてください。'
-      },
-      ko: {
-        title: '파일 이름 변경기',
-        subtitle: '100% 로컬 · 업로드 없음',
-        lang: '언어',
-        pickFiles: '파일 선택',
-        pickFolder: '폴더 선택',
-        downloadZip: 'ZIP 생성 및 다운로드',
-        generatingZip: '생성 중...',
-        clear: '지우기',
-        basePlaceholder: '기본 이름',
-        startTitle: '시작 번호',
-        original: '원본',
-        newName: '새 이름',
-        empty: '파일이나 폴더를 선택하세요.',
-        count: (shown, total) => total === 0 ? '0개' : `${shown} / ${total}개`,
-        showMore: (n) => `+${n}개`,
-        showAll: (total) => `모두 (${total})`,
-        keepFolders: 'ZIP에 폴더 유지',
-        folderPrefix: '폴더:',
-        firstTitle: '첫 번째 파일',
-        defaultBase: 'file',
-        zipSuffix: 'renamed',
-        jszipMissing: 'JSZip을 불러오지 못했습니다. 새로고침해 주세요.'
       }
     };
 
@@ -622,6 +648,10 @@
       langLabel: document.getElementById('langLabel'),
       titleText: document.getElementById('titleText'),
       subtitleText: document.getElementById('subtitleText'),
+      tabTool: document.getElementById('tabTool'),
+      tabHow: document.getElementById('tabHow'),
+      tabFaq: document.getElementById('tabFaq'),
+      tabPrivacy: document.getElementById('tabPrivacy'),
       fileInput: document.getElementById('fileInput'),
       folderInput: document.getElementById('folderInput'),
       pickFilesBtn: document.getElementById('pickFilesBtn'),
@@ -696,6 +726,10 @@
       el.titleText.textContent = dict.title;
       el.subtitleText.textContent = dict.subtitle;
       el.langLabel.textContent = dict.lang;
+      el.tabTool.textContent = dict.tabTool;
+      el.tabHow.textContent = dict.tabHow;
+      el.tabFaq.textContent = dict.tabFaq;
+      el.tabPrivacy.textContent = dict.tabPrivacy;
       el.pickFilesBtn.textContent = dict.pickFiles;
       el.pickFolderBtn.textContent = dict.pickFolder;
       el.downloadBtn.textContent = isGenerating ? dict.generatingZip : dict.downloadZip;
